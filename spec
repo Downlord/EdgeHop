@@ -28,7 +28,7 @@ Share one keyboard and mouse between a master PC and 2–4 slave PCs. Moving the
 | Wireless | ESP-NOW, encrypted, paired devices only, no router or access point |
 | Layout editor | Inside the master app |
 | Platforms | Master app for Windows first; input capture kept behind an interface so macOS/Linux can follow |
-| Hardware | ESP32-S3 boards with native USB (USB-stick form factor preferred) |
+| Hardware | ESP32-S3 boards with native USB (USB-stick form factor preferred). The master dongle may also be an ESP32-C6, which can be a USB serial port but not a keyboard or mouse |
 | Firmware | ESP-IDF with TinyUSB, built with PlatformIO; one firmware image, role set during pairing |
 | Master app | Native Windows tray app (C# / .NET) |
 
@@ -152,7 +152,7 @@ The same wizard removes or re-pairs a dongle and updates firmware over USB.
 6. Hotkeys, media keys, clipboard typing.
 7. Mouse wiggle with Home Assistant.
 
-State on 2026-11-16: the firmware for milestones 1, 2 and the wiggle builds; the app for milestones 3 to 7 builds and its core logic is unit-tested. Nothing has run on real dongles yet, firmware update from the app is not written, and hotkeys are edited in the settings file, not in the app.
+State on 2026-11-16: the firmware for milestones 1, 2 and the wiggle builds; the app for milestones 3 to 7 builds and its core logic is unit-tested. One ESP32-C6 board runs the firmware as master: the serial protocol and the app's connection to it are verified on it. The radio link and the slave (USB keyboard/mouse) side have not run on hardware yet, because that needs an ESP32-S3 board. Firmware update from the app is not written, and hotkeys are edited in the settings file, not in the app.
 
 ## 11. Other todos
 

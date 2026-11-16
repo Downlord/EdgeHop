@@ -44,8 +44,11 @@ for i, (c, s) in enumerate(zip(";'`,./", ':"~<>?')):
 
 class Dongle:
     def __init__(self, port):
-        self.ser = serial.Serial(port, 115200, timeout=0.2)
-        self.ser.dtr = True
+        # RTS must stay off: on an ESP32-C6 dongle, RTS on with DTR off resets the chip.
+        self.ser = serial.Serial()
+        self.ser.port, self.ser.baudrate, self.ser.timeout = port, 115200, 0.2
+        self.ser.dtr, self.ser.rts = True, False
+        self.ser.open()
         time.sleep(0.2)
         self.ser.reset_input_buffer()
 

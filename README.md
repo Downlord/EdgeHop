@@ -19,7 +19,8 @@ The full design is in [spec](spec).
 
 ## What you need
 
-- One ESP32-S3 board with native USB per PC (one for the master, one per slave). Boards with two USB-C ports (UART + USB) are the easiest to flash.
+- One ESP32-S3 board with native USB per slave PC. Boards with two USB-C ports (UART + USB) are the easiest to flash.
+- One more board for the master PC: an ESP32-S3, or an ESP32-C6 (flash it with `pio run -e c6 -t upload`). A C6 cannot be a slave.
 - Windows on the master PC. The slaves can run anything that accepts a USB keyboard and mouse; only Windows has been considered so far.
 
 ## Getting started

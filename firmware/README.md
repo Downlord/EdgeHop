@@ -1,6 +1,6 @@
 # Dongle firmware
 
-One firmware image for every ESP32-S3 dongle. The role stored on the dongle decides what it does:
+One firmware for every dongle. The role stored on the dongle decides what it does:
 
 | Stored role | USB device | Behaviour |
 |---|---|---|
@@ -10,19 +10,31 @@ One firmware image for every ESP32-S3 dongle. The role stored on the dongle deci
 
 Holding BOOT for 3 s restarts a dongle once into serial mode, so a slave can be paired again.
 
+Slaves need an ESP32-S3 (or S2), because only those chips can act as a USB keyboard and mouse. The master can also be an ESP32-C6: its USB port can only be a serial port, which is all the master needs. On a C6 the `PROV SLAVE` command answers `ERR no usb hid`.
+
 ## Build and flash
 
 Needs PlatformIO. Use the board's **UART** USB port for flashing; the other port (**USB**) is the one the firmware uses.
 
 ```
-pio run                      # build
+pio run                      # build for ESP32-S3
 pio run -t upload            # flash
 pio device monitor           # debug log on the UART port
+
+pio run -e c6 -t upload      # build and flash the master-only ESP32-C6 variant
 ```
+
+A C6 board is flashed and used through its one USB port. It shows up as "USB JTAG/serial debug unit".
+
+Notes for C6 boards:
+
+- The chip prints its boot log on the same USB port after every restart. The PC side must ignore lines that are not replies or events.
+- Open the port with RTS off. RTS on with DTR off resets the chip. The app and `tools/dongle.py` do this.
+- If `pio run -t upload` hangs on Windows, set the environment variable `PYTHONUTF8=1` first (the flasher's progress bar fails on a non-UTF-8 console).
 
 Run these from PowerShell or cmd, not Git Bash: the ESP-IDF tool installer refuses to run under MSYS.
 
-The status LED is a WS2812 on GPIO 48 by default. Change `LED_GPIO` in `platformio.ini` for other boards (38 on DevKitC-1 v1.1, -1 for none).
+The status LED is a WS2812 on GPIO 48 (S3) or GPIO 8 (C6) by default. Change `LED_GPIO` in `platformio.ini` for other boards (38 on S3 DevKitC-1 v1.1, -1 for none).
 
 | LED | Meaning |
 |---|---|
@@ -58,7 +70,7 @@ Admin commands answer with `OK ...` or `ERR ...`:
 
 | Command | Effect |
 |---|---|
-| `ID` | `OK ID mac=.. role=.. channel=.. id=.. fw=..` |
+| `ID` | `OK ID mac=.. role=.. channel=.. id=.. fw=.. hid=0|1` (hid=0: this chip can only be a master) |
 | `ROLE MASTER <channel>` | become master on WiFi channel 1–13; applies after `REBOOT` |
 | `PROV SLAVE <master_mac> <key> <channel> <id>` | become slave; key is 32 hex digits; applies after `REBOOT` |
 | `PEER ADD <id> <mac> <key>` | master: add or replace a slave (at most 6) |
