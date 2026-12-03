@@ -8,6 +8,21 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <link rel="canonical" href="https://downlord.github.io/edgehop-site/">
+<link rel="alternate" hreflang="en" href="https://downlord.github.io/edgehop-site/">
+<link rel="alternate" hreflang="de" href="https://downlord.github.io/edgehop-site/de/">
+<link rel="alternate" hreflang="x-default" href="https://downlord.github.io/edgehop-site/">
+<script>
+/* Language: a saved choice wins, otherwise the first of German or English in the browser's preferred languages. */
+(function () {
+  var page = document.documentElement.lang, alt = "de/", want = null;
+  try { want = localStorage.getItem("edgehop-lang"); } catch (e) {}
+  if (!want) {
+    var l = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < l.length; i++) { var c = String(l[i]).slice(0, 2).toLowerCase(); if (c === "de" || c === "en") { want = c; break; } }
+  }
+  if (want && want !== page) location.replace(alt + location.hash);
+})();
+</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <meta property="og:type" content="website">
@@ -126,10 +141,10 @@
     max-width: calc(100% - var(--s-400));
   }
   .brand { display: inline-flex; align-items: center; gap: var(--s-75); color: var(--ink); text-decoration: none; white-space: nowrap; }
-  .brand svg { width: 20px; height: 20px; }
+  .brand svg { width: 20px; height: 20px; flex: none; }
   .nav-links { display: flex; gap: var(--s-25); list-style: none; padding: 0; }
   .nav-links a {
-    display: block; padding: var(--s-75) var(--s-100); border-radius: var(--r-full);
+    display: block; padding: var(--s-75) var(--s-100); border-radius: var(--r-full); white-space: nowrap;
     color: var(--muted); text-decoration: none; transition: color 300ms var(--ease), background-color 300ms var(--ease);
   }
   .nav-links a:hover { color: var(--ink); background: var(--surface-3); }
@@ -141,6 +156,13 @@
   .gh-link:hover { color: var(--ink); background: var(--surface-3); }
   .gh-link:active { transform: scale(0.98); }
   .nav-end { display: flex; align-items: center; gap: var(--s-25); }
+  .lang { display: flex; padding: var(--s-25); border-radius: var(--r-full); background: var(--surface-3); margin-right: var(--s-50); }
+  .lang a {
+    padding: var(--s-25) var(--s-75); border-radius: var(--r-full); color: var(--muted); text-decoration: none;
+    transition: color 300ms var(--ease), background-color 300ms var(--ease);
+  }
+  .lang a:hover { color: var(--ink); }
+  .lang a[aria-current="true"] { background: var(--bg); color: var(--ink); }
   .alt-link { display: inline-flex; align-items: center; gap: var(--s-75); margin-top: var(--s-300); color: var(--muted); }
   .alt-link:hover { color: var(--ink); }
   .alt-link .icon { width: 16px; height: 16px; }
@@ -363,7 +385,7 @@
     .faq { gap: 0; }
     .faq .section-head { margin-bottom: var(--s-300); }
   }
-  @media (max-width: 720px) {
+  @media (max-width: 960px) {
     .nav-links { display: none; }
     .menu-btn { display: block; }
     .nav { gap: var(--s-400); }
@@ -426,6 +448,7 @@
     <li><a href="#faq">FAQ</a></li>
   </ul>
   <div class="nav-end">
+  <div class="lang caption-3" role="group" aria-label="Language"><a href="./" hreflang="en" lang="en" data-lang="en" aria-current="true">EN</a><a href="de/" hreflang="de" lang="de" data-lang="de">DE</a></div>
   <a class="gh-link" href="https://github.com/Downlord/EdgeHop" aria-label="Source code on GitHub" title="Source code on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Open menu"><span></span><span></span></button>
   </div>
@@ -704,6 +727,11 @@
     });
   }
 
+  // Remember an explicit language choice so the automatic redirect never overrides it
+  document.querySelectorAll("[data-lang]").forEach(function (a) {
+    a.addEventListener("click", function () { try { localStorage.setItem("edgehop-lang", a.getAttribute("data-lang")); } catch (e) {} });
+  });
+
   // Mobile menu
   var btn = document.querySelector(".menu-btn"), panel = document.getElementById("panel");
   function setMenu(open) {
@@ -716,7 +744,7 @@
   btn.addEventListener("click", function () { setMenu(btn.getAttribute("aria-expanded") !== "true"); });
   panel.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) { setMenu(false); btn.focus(); } });
-  window.matchMedia("(min-width: 721px)").addEventListener("change", function (m) { if (m.matches) setMenu(false); });
+  window.matchMedia("(min-width: 961px)").addEventListener("change", function (m) { if (m.matches) setMenu(false); });
 
   // Tagline: words light up one at a time as they cross a line at 65% of the viewport
   var tag = document.querySelector("[data-words]");

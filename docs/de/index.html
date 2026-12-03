@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EdgeHop: eine Tastatur und Maus für mehrere PCs</title>
+<meta name="description" content="EdgeHop teilt eine Tastatur und Maus zwischen mehreren PCs, über kleine ESP32-USB-Dongles. Die anderen PCs brauchen keine Software, keine Treiber und keine Adminrechte: Sie sehen nur eine USB-Tastatur und -Maus.">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://downlord.github.io/edgehop-site/de/">
+<link rel="alternate" hreflang="en" href="https://downlord.github.io/edgehop-site/">
+<link rel="alternate" hreflang="de" href="https://downlord.github.io/edgehop-site/de/">
+<link rel="alternate" hreflang="x-default" href="https://downlord.github.io/edgehop-site/">
+<script>
+/* Language: a saved choice wins, otherwise the first of German or English in the browser's preferred languages. */
+(function () {
+  var page = document.documentElement.lang, alt = "../", want = null;
+  try { want = localStorage.getItem("edgehop-lang"); } catch (e) {}
+  if (!want) {
+    var l = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < l.length; i++) { var c = String(l[i]).slice(0, 2).toLowerCase(); if (c === "de" || c === "en") { want = c; break; } }
+  }
+  if (want && want !== page) location.replace(alt + location.hash);
+})();
+</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EdgeHop: eine Tastatur und Maus für mehrere PCs">
+<meta property="og:description" content="Schieb den Mauszeiger über den Bildschirmrand hinaus, und er läuft auf dem PC daneben weiter. Auf den anderen PCs musst du nichts installieren.">
+<meta property="og:url" content="https://downlord.github.io/edgehop-site/de/">
+<meta property="og:image" content="https://downlord.github.io/edgehop-site/og-de.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Geist"; src: url("../fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Geist Mono"; src: url("../fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+  :root {
+    color-scheme: dark;
+    /* Spacing (B2) */
+    --s-25: 2px; --s-50: 4px; --s-75: 8px; --s-100: 12px; --s-200: 16px; --s-300: 24px;
+    --s-400: 32px; --s-500: 40px; --s-600: 48px; --s-700: 64px; --s-800: 80px; --s-900: 96px;
+    /* Radius (Tailwind) */
+    --r-md: 6px; --r-lg: 8px; --r-xl: 12px; --r-2xl: 16px; --r-3xl: 24px; --r-full: 9999px;
+    /* Motion (B7) */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Dark palette (B4) */
+    --bg: #000000; --surface: #181818; --surface-2: #1F1F1F; --surface-3: #272727; --line: #313131;
+    --ink: #EDEDED; --muted: #9B9B9B; --faint: rgba(237, 237, 237, 0.3);
+    --accent: #3C6EC8; --accent-hover: #4A7BD4; --accent-ink: #FFFFFF; --link: #8FB0F0;
+    --h-from: #FFFFFF; --h-to: #9B9B9B;
+    --nav-bg: rgba(24, 24, 24, 0.72); --panel-bg: rgba(0, 0, 0, 0.92);
+    --cursor-fill: #FFFFFF; --cursor-stroke: #000000;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg: #FFFFFF; --surface: #F6F6F5; --surface-2: #EFEFEE; --surface-3: #E6E6E4; --line: #DADAD7;
+      --ink: #111111; --muted: #5F5F5F; --faint: rgba(17, 17, 17, 0.28);
+      --accent: #3C6EC8; --accent-hover: #3462B5; --accent-ink: #FFFFFF; --link: #2F5CB0;
+      --h-from: #000000; --h-to: #666666;
+      --nav-bg: rgba(246, 246, 245, 0.72); --panel-bg: rgba(255, 255, 255, 0.92);
+      --cursor-fill: #111111; --cursor-stroke: #FFFFFF;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: var(--s-900); }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem; line-height: 1.5rem; font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { max-width: 100%; }
+  [hidden] { display: none !important; }
+  p, h1, h2, h3, h4, ul, ol, dl, figure { margin: 0; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: var(--r-md); }
+
+  /* Text styles (B1) */
+  .heading-1 { font-size: 3.75rem; line-height: 3.75rem; font-weight: 600; letter-spacing: -0.03em; }
+  .heading-2 { font-size: 3rem; line-height: 3rem; font-weight: 600; letter-spacing: -0.025em; }
+  .heading-3 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  .heading-4 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.02em; }
+  .heading-5 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.01em; }
+  .heading-6 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; }
+  .title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
+  .title-2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
+  .title-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+  .title-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+  .body-2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+  .body-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 400; }
+  .body-6 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+  .button-md { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+  .button-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+  .caption-1 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+  .caption-2 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+  .caption-3 { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+  .caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+  .muted { color: var(--muted); }
+  .mono { font-family: "Geist Mono", ui-monospace, Consolas, monospace; }
+
+  .wrap { max-width: 1120px; margin-inline: auto; padding-inline: var(--s-300); }
+  .icon { width: 20px; height: 20px; flex: none; fill: currentColor; }
+
+  /* Skip link */
+  .skip {
+    position: fixed; left: var(--s-200); top: var(--s-200); z-index: 100;
+    background: var(--accent); color: var(--accent-ink); padding: var(--s-75) var(--s-100);
+    border-radius: var(--r-lg); text-decoration: none; transform: translateY(-200%);
+    transition: transform 300ms var(--ease);
+  }
+  .skip:focus { transform: none; }
+
+  /* Buttons (B2, B9) */
+  .btn {
+    display: inline-flex; align-items: center; gap: var(--s-75);
+    padding: var(--s-75) var(--s-100); border-radius: var(--r-lg);
+    background: var(--accent); color: var(--accent-ink); text-decoration: none; border: 0; cursor: pointer;
+    transition: background-color 300ms var(--ease), transform 300ms var(--ease);
+  }
+  .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn:active { transform: scale(0.98); }
+  .btn .icon { width: 16px; height: 16px; }
+
+  /* Nav (B7) */
+  .nav {
+    position: fixed; top: calc(env(safe-area-inset-top, 0px) + var(--s-200)); left: 50%; z-index: 50;
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: var(--s-200);
+    padding: var(--s-50) var(--s-50) var(--s-50) var(--s-200);
+    background: var(--nav-bg); border: 1px solid var(--line); border-radius: var(--r-full);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+    max-width: calc(100% - var(--s-400));
+  }
+  .brand { display: inline-flex; align-items: center; gap: var(--s-75); color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .brand svg { width: 20px; height: 20px; flex: none; }
+  .nav-links { display: flex; gap: var(--s-25); list-style: none; padding: 0; }
+  .nav-links a {
+    display: block; padding: var(--s-75) var(--s-100); border-radius: var(--r-full); white-space: nowrap;
+    color: var(--muted); text-decoration: none; transition: color 300ms var(--ease), background-color 300ms var(--ease);
+  }
+  .nav-links a:hover { color: var(--ink); background: var(--surface-3); }
+  .nav-links a[aria-current="true"] { color: var(--ink); background: var(--surface-3); }
+  .gh-link {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-full); color: var(--muted);
+    transition: color 300ms var(--ease), background-color 300ms var(--ease);
+  }
+  .gh-link:hover { color: var(--ink); background: var(--surface-3); }
+  .gh-link:active { transform: scale(0.98); }
+  .nav-end { display: flex; align-items: center; gap: var(--s-25); }
+  .lang { display: flex; padding: var(--s-25); border-radius: var(--r-full); background: var(--surface-3); margin-right: var(--s-50); }
+  .lang a {
+    padding: var(--s-25) var(--s-75); border-radius: var(--r-full); color: var(--muted); text-decoration: none;
+    transition: color 300ms var(--ease), background-color 300ms var(--ease);
+  }
+  .lang a:hover { color: var(--ink); }
+  .lang a[aria-current="true"] { background: var(--bg); color: var(--ink); }
+  .alt-link { display: inline-flex; align-items: center; gap: var(--s-75); margin-top: var(--s-300); color: var(--muted); }
+  .alt-link:hover { color: var(--ink); }
+  .alt-link .icon { width: 16px; height: 16px; }
+  .menu-btn {
+    display: none; width: 40px; height: 40px; border: 0; border-radius: var(--r-full);
+    background: transparent; color: var(--ink); cursor: pointer; position: relative;
+    transition: background-color 300ms var(--ease);
+  }
+  .menu-btn:hover { background: var(--surface-3); }
+  .menu-btn span {
+    position: absolute; left: 12px; width: 16px; height: 2px; border-radius: var(--r-full); background: currentColor;
+    transition: transform 500ms var(--ease);
+  }
+  .menu-btn span:nth-child(1) { top: 15px; }
+  .menu-btn span:nth-child(2) { top: 23px; }
+  .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span:nth-child(2) { transform: translateY(-4px) rotate(-45deg); }
+
+  .panel {
+    position: fixed; inset: 0; z-index: 40; background: var(--panel-bg);
+    -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+    padding: calc(env(safe-area-inset-top, 0px) + var(--s-900)) var(--s-300) var(--s-300);
+  }
+  .panel ul { list-style: none; padding: 0; display: grid; gap: var(--s-75); }
+  .panel a { display: block; padding: var(--s-100) 0; color: var(--ink); text-decoration: none; }
+  .panel li { opacity: 0; transform: translateY(var(--s-300)); }
+  .panel.open li { opacity: 1; transform: none; transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+  .panel.open li:nth-child(2) { transition-delay: 60ms; }
+  .panel.open li:nth-child(3) { transition-delay: 120ms; }
+  .panel.open li:nth-child(4) { transition-delay: 180ms; }
+  .panel.open li:nth-child(5) { transition-delay: 240ms; }
+  .panel.open li:nth-child(6) { transition-delay: 300ms; }
+
+  /* Sections */
+  section { padding-block: var(--s-900); }
+  .eyebrow { color: var(--link); margin-bottom: var(--s-200); }
+  .section-head { max-width: 680px; margin-bottom: var(--s-600); }
+  .section-head p { margin-top: var(--s-200); color: var(--muted); }
+
+  /* Hero (B5) */
+  .hero { padding-top: calc(var(--s-900) + var(--s-800)); padding-bottom: var(--s-700); text-align: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: var(--s-75);
+    padding: var(--s-50) var(--s-100); border: 1px solid var(--line); border-radius: var(--r-full);
+    background: var(--surface); color: var(--muted); margin-bottom: var(--s-300);
+  }
+  .badge i { width: 8px; height: 8px; border-radius: var(--r-full); background: #E0A030; }
+  .hero h1 {
+    max-width: 680px; margin-inline: auto;
+    background: linear-gradient(90deg, var(--h-from), var(--h-to));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding-bottom: var(--s-50);
+  }
+  .hero .lead { max-width: 680px; margin: var(--s-300) auto 0; color: var(--muted); }
+  .hero .cta { margin-top: var(--s-400); }
+  .stats {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s-300) var(--s-600);
+    margin-top: var(--s-600); list-style: none; padding: 0;
+  }
+  .stats li { display: grid; gap: var(--s-25); }
+  .stats b { font-weight: 600; color: var(--ink); }
+  .stage { margin-top: var(--s-700); }
+  .stage svg { display: block; width: 100%; height: auto; }
+
+  /* Hero scene */
+  .mon { fill: var(--surface-2); stroke: var(--line); }
+  .scr { fill: var(--bg); stroke: var(--line); }
+  .win { fill: var(--surface); stroke: var(--line); }
+  .bar { fill: var(--surface-3); }
+  .stand { fill: var(--surface-3); }
+  .dongle { fill: var(--accent); }
+  .label { fill: var(--muted); font: 500 14px "Geist", system-ui, sans-serif; }
+  .label-sm { fill: var(--muted); font: 400 12px "Geist", system-ui, sans-serif; }
+  .arc { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 6; }
+  .wave { fill: var(--link); }
+  .edge { stroke: var(--link); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+  .cur path { fill: var(--cursor-fill); stroke: var(--cursor-stroke); stroke-width: 1.5; stroke-linejoin: round; }
+  .cur-a { animation: curA 6s var(--ease) infinite; }
+  .cur-b { animation: curB 6s var(--ease) infinite; }
+  .edge-l { animation: edgeL 6s var(--ease) infinite; }
+  .edge-r { animation: edgeR 6s var(--ease) infinite; }
+  .w2 { animation: pulse 6s var(--ease) infinite 120ms; }
+  .w3 { animation: pulse 6s var(--ease) infinite 240ms; }
+  .w1 { animation: pulse 6s var(--ease) infinite; }
+  @keyframes curA {
+    0% { transform: translate(170px, 190px); opacity: 0; }
+    8% { transform: translate(170px, 190px); opacity: 1; }
+    40% { transform: translate(422px, 122px); opacity: 1; }
+    43% { transform: translate(428px, 120px); opacity: 0; }
+    100% { transform: translate(428px, 120px); opacity: 0; }
+  }
+  @keyframes curB {
+    0%, 43% { transform: translate(534px, 120px); opacity: 0; }
+    46% { transform: translate(540px, 120px); opacity: 1; }
+    80% { transform: translate(720px, 160px); opacity: 1; }
+    92%, 100% { transform: translate(720px, 160px); opacity: 0; }
+  }
+  @keyframes edgeL { 0%, 34% { opacity: 0; } 42% { opacity: 1; } 56%, 100% { opacity: 0; } }
+  @keyframes edgeR { 0%, 40% { opacity: 0; } 47% { opacity: 1; } 62%, 100% { opacity: 0; } }
+  @keyframes pulse { 0%, 36% { opacity: 0.15; } 44% { opacity: 1; } 56%, 100% { opacity: 0.15; } }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-300); list-style: none; padding: 0; counter-reset: step; }
+  .steps li { padding-top: var(--s-300); border-top: 1px solid var(--line); }
+  .steps .num { color: var(--link); margin-bottom: var(--s-200); display: block; }
+  .steps h3 { margin-bottom: var(--s-75); }
+  .diagram {
+    margin-top: var(--s-600); padding: var(--s-400); border: 1px solid var(--line); border-radius: var(--r-3xl);
+    background: var(--surface); overflow-x: auto;
+  }
+  .diagram svg { display: block; min-width: 680px; width: 100%; height: auto; }
+  .d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
+  .d-key { fill: var(--accent); }
+  .d-line { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .d-radio { stroke: var(--link); stroke-width: 1.5; fill: none; stroke-dasharray: 5 6; }
+  .d-t { fill: var(--ink); font: 600 15px "Geist", system-ui, sans-serif; }
+  .d-s { fill: var(--muted); font: 400 13px "Geist", system-ui, sans-serif; }
+  .d-k { fill: #FFFFFF; font: 600 13px "Geist", system-ui, sans-serif; }
+
+  /* Benefits bento */
+  .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s-200); }
+  .tile {
+    grid-column: span 3; padding: var(--s-400); border: 1px solid var(--line); border-radius: var(--r-3xl);
+    background: var(--surface); display: flex; flex-direction: column; gap: var(--s-200);
+  }
+  .tile.wide { grid-column: span 4; }
+  .tile.narrow { grid-column: span 2; }
+  .tile .ic {
+    width: 40px; height: 40px; border-radius: var(--r-xl); background: var(--surface-3); color: var(--link);
+    display: grid; place-items: center; margin-bottom: var(--s-200);
+  }
+  .tile p { color: var(--muted); }
+  .tile .fact {
+    margin-top: auto; padding-top: var(--s-300); display: flex; align-items: baseline; gap: var(--s-75);
+  }
+  .tile .fact b { font-weight: 600; color: var(--ink); }
+
+  /* Tagline reveal (B11) */
+  .tagline { padding-block: var(--s-900); }
+  .tagline p { max-width: 900px; }
+  .tagline .w { color: var(--faint); transition: color 500ms var(--ease); }
+  .tagline .w.on { color: var(--ink); }
+
+  /* More features + hotkeys */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-600); align-items: start; }
+  .list { list-style: none; padding: 0; display: grid; gap: var(--s-300); }
+  .list li { display: grid; grid-template-columns: 40px 1fr; gap: var(--s-200); align-items: start; }
+  .list .ic {
+    width: 40px; height: 40px; border-radius: var(--r-xl); background: var(--surface); border: 1px solid var(--line);
+    color: var(--link); display: grid; place-items: center;
+  }
+  .list p { color: var(--muted); margin-top: var(--s-50); }
+  .keys { border: 1px solid var(--line); border-radius: var(--r-3xl); background: var(--surface); overflow: hidden; }
+  .keys h3 { padding: var(--s-300) var(--s-300) var(--s-200); }
+  .keys table { width: 100%; border-collapse: collapse; }
+  .keys td { padding: var(--s-200) var(--s-300); border-top: 1px solid var(--line); vertical-align: top; }
+  .keys td:first-child { color: var(--muted); }
+  .keys td:last-child { text-align: right; white-space: nowrap; }
+  kbd {
+    font-family: "Geist Mono", ui-monospace, Consolas, monospace; font-size: 0.75rem; line-height: 1rem; font-weight: 500;
+    display: inline-block; padding: var(--s-25) var(--s-75); border: 1px solid var(--line); border-radius: var(--r-md);
+    background: var(--surface-3); color: var(--ink);
+  }
+  .plus { color: var(--muted); margin-inline: var(--s-25); }
+
+  /* What you need */
+  .need { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-200); }
+  .card { padding: var(--s-400); border: 1px solid var(--line); border-radius: var(--r-3xl); background: var(--surface); }
+  .card h3 { margin-bottom: var(--s-300); }
+  .checks { list-style: none; padding: 0; display: grid; gap: var(--s-200); }
+  .checks li { display: grid; grid-template-columns: 20px 1fr; gap: var(--s-100); }
+  .checks .icon { color: var(--link); margin-top: var(--s-25); }
+  .setup { list-style: none; padding: 0; display: grid; gap: var(--s-200); counter-reset: s; }
+  .setup li { display: grid; grid-template-columns: 24px 1fr; gap: var(--s-100); counter-increment: s; }
+  .setup li::before {
+    content: counter(s); width: 24px; height: 24px; border-radius: var(--r-full); background: var(--surface-3);
+    display: grid; place-items: center; font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--ink);
+  }
+  .notice {
+    margin-top: var(--s-200); padding: var(--s-200) var(--s-300); border: 1px solid var(--line); border-radius: var(--r-2xl);
+    display: flex; gap: var(--s-100); align-items: flex-start; color: var(--muted);
+  }
+  .notice i { width: 8px; height: 8px; margin-top: var(--s-75); border-radius: var(--r-full); background: #E0A030; flex: none; }
+
+  /* FAQ */
+  .faq { display: grid; grid-template-columns: 1fr 2fr; gap: var(--s-600); }
+  .faq dl { border-top: 1px solid var(--line); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: var(--s-200);
+    padding: var(--s-300) 0; transition: color 300ms var(--ease);
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { color: var(--link); }
+  .faq summary .icon { transition: transform 500ms var(--ease); color: var(--muted); }
+  .faq details[open] summary .icon { transform: rotate(45deg); }
+  .faq details p { padding-bottom: var(--s-300); color: var(--muted); max-width: 640px; }
+
+  /* Final CTA */
+  .final { text-align: center; }
+  .final .box {
+    padding: var(--s-800) var(--s-300); border: 1px solid var(--line); border-radius: var(--r-3xl); background: var(--surface);
+  }
+  .final h2 { max-width: 680px; margin-inline: auto; }
+  .final p { max-width: 560px; margin: var(--s-200) auto var(--s-400); color: var(--muted); }
+
+  footer { padding-block: var(--s-600) var(--s-700); border-top: 1px solid var(--line); color: var(--muted); }
+  footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-300); }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--ink); }
+  #privacy { margin-top: var(--s-300); max-width: 720px; }
+
+  /* Scroll reveals (B7) */
+  .js .reveal { opacity: 0; transform: translateY(var(--s-400)); transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 860px) {
+    .steps, .split, .need, .faq { grid-template-columns: 1fr; }
+    .tile, .tile.wide, .tile.narrow { grid-column: span 6; }
+    .faq { gap: 0; }
+    .faq .section-head { margin-bottom: var(--s-300); }
+  }
+  @media (max-width: 960px) {
+    .nav-links { display: none; }
+    .menu-btn { display: block; }
+    .nav { gap: var(--s-400); }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding-inline: var(--s-200); }
+    section, .tagline { padding-block: var(--s-700); }
+    .hero { padding-top: calc(var(--s-900) + var(--s-400)); }
+    .hero h1 { font-size: 2.25rem; line-height: 2.5rem; }
+    .heading-2 { font-size: 1.875rem; line-height: 2.25rem; }
+    .tagline .heading-2 { font-size: 1.875rem; line-height: 2.25rem; }
+    .br-lg { display: none; }
+    .stats { gap: var(--s-300); }
+    .tile, .card { padding: var(--s-300); }
+    .diagram { padding: var(--s-200); }
+    .keys tr { display: block; border-top: 1px solid var(--line); padding: var(--s-100) var(--s-200); }
+    .keys td { display: block; padding: 0; border: 0; }
+    .keys td:last-child { text-align: left; margin-top: var(--s-75); }
+    .final .box { padding: var(--s-600) var(--s-200); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; }
+    .js .reveal { transform: none; transition: opacity 300ms linear; }
+    .panel li, .panel.open li { transform: none; }
+    .cur-a { opacity: 0; }
+    .cur-b { transform: translate(640px, 140px); opacity: 1; }
+    .edge-r { opacity: 1; }
+    .tagline .w { color: var(--ink); transition: none; }
+  }
+</style>
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<a class="skip button-sm" href="#main">Zum Inhalt springen</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 64 64"><rect x="4" y="18" width="24" height="28" rx="3" fill="#3C6EC8"/><rect x="36" y="18" width="24" height="28" rx="3" fill="#3C6EC8"/><path d="M14 32h28" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M37 24l9 8-9 8z" fill="#fff"/></symbol>
+  <symbol id="i-usb" viewBox="0 0 256 256"><path d="M252.44,121.34l-48-32A8,8,0,0,0,192,96v24H72V72h33a32,32,0,1,0,0-16H72A16,16,0,0,0,56,72v48H8a8,8,0,0,0,0,16H56v48a16,16,0,0,0,16,16h32v8a16,16,0,0,0,16,16h32a16,16,0,0,0,16-16V176a16,16,0,0,0-16-16H120a16,16,0,0,0-16,16v8H72V136H192v24a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM136,48a16,16,0,1,1-16,16A16,16,0,0,1,136,48ZM120,176h32v32H120Zm88-30.95V111l25.58,17Z"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 256 256"><path d="M136,40V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0ZM96,120H35.31l18.35-18.34A8,8,0,0,0,42.34,90.34l-32,32a8,8,0,0,0,0,11.32l32,32a8,8,0,0,0,11.32-11.32L35.31,136H96a8,8,0,0,0,0-16Zm149.66,2.34-32-32a8,8,0,0,0-11.32,11.32L220.69,120H160a8,8,0,0,0,0,16h60.69l-18.35,18.34a8,8,0,0,0,11.32,11.32l32-32A8,8,0,0,0,245.66,122.34Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 256 256"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></symbol>
+  <symbol id="i-plugs" viewBox="0 0 256 256"><path d="M237.66,18.34a8,8,0,0,0-11.32,0l-52.4,52.41-5.37-5.38a32.05,32.05,0,0,0-45.26,0L100,88.69l-6.34-6.35A8,8,0,0,0,82.34,93.66L88.69,100,65.37,123.31a32,32,0,0,0,0,45.26l5.38,5.37-52.41,52.4a8,8,0,0,0,11.32,11.32l52.4-52.41,5.37,5.38a32,32,0,0,0,45.26,0L156,167.31l6.34,6.35a8,8,0,0,0,11.32-11.32L167.31,156l23.32-23.31a32,32,0,0,0,0-45.26l-5.38-5.37,52.41-52.4A8,8,0,0,0,237.66,18.34Zm-116.29,161a16,16,0,0,1-22.62,0L76.69,157.25a16,16,0,0,1,0-22.62L100,111.31,144.69,156Zm57.94-57.94L156,144.69,111.31,100l23.32-23.31a16,16,0,0,1,22.62,0l22.06,22A16,16,0,0,1,179.31,121.37ZM88.57,35A8,8,0,0,1,103.43,29l8,20A8,8,0,0,1,96.57,55ZM24.57,93A8,8,0,0,1,35,88.57l20,8A8,8,0,0,1,49,111.43l-20-8A8,8,0,0,1,24.57,93ZM231.43,163a8,8,0,0,1-10.4,4.46l-20-8A8,8,0,1,1,207,144.57l20,8A8,8,0,0,1,231.43,163Zm-64,58.06A8,8,0,0,1,152.57,227l-8-20A8,8,0,0,1,159.43,201Z"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 256 256"><path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 256 256"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 256 256"><path d="M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm72.77,97a8,8,0,0,1,1.43,8A96,96,0,1,1,95.07,37.8a8,8,0,0,1,10.6,9.06A88.07,88.07,0,0,0,209.14,150.33,8,8,0,0,1,216.77,153Zm-19.39,14.88c-1.79.09-3.59.14-5.38.14A104.11,104.11,0,0,1,88,64c0-1.79,0-3.59.14-5.38A80,80,0,1,0,197.38,167.86Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 256 256"><path d="M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 256 256"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 256 256"><path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
+</svg>
+
+<nav class="nav" aria-label="Hauptnavigation">
+  <a class="brand title-3" href="#top"><svg aria-hidden="true"><use href="#i-logo"/></svg>EdgeHop</a>
+  <ul class="nav-links title-4">
+    <li><a href="#how">So funktioniert’s</a></li>
+    <li><a href="#features">Funktionen</a></li>
+    <li><a href="#hotkeys">Tastenkürzel</a></li>
+    <li><a href="#start">Das brauchst du</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <div class="nav-end">
+  <div class="lang caption-3" role="group" aria-label="Sprache"><a href="../" hreflang="en" lang="en" data-lang="en">EN</a><a href="./" hreflang="de" lang="de" data-lang="de" aria-current="true">DE</a></div>
+  <a class="gh-link" href="https://github.com/Downlord/EdgeHop" aria-label="Quellcode auf GitHub" title="Quellcode auf GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Menü öffnen"><span></span><span></span></button>
+  </div>
+</nav>
+<div class="panel" id="panel" hidden>
+  <ul class="heading-4">
+    <li><a href="#how">So funktioniert’s</a></li>
+    <li><a href="#features">Funktionen</a></li>
+    <li><a href="#hotkeys">Tastenkürzel</a></li>
+    <li><a href="#start">Das brauchst du</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="https://github.com/Downlord/EdgeHop">Quellcode auf GitHub</a></li>
+  </ul>
+</div>
+
+<main id="main">
+
+<header class="hero wrap" id="top">
+  <p class="badge caption-1"><i aria-hidden="true"></i>Früher Prototyp, Hardwaretests laufen</p>
+  <h1 class="heading-1">Eine Tastatur und Maus<br class="br-lg"> für mehrere PCs</h1>
+  <p class="lead title-2">Schieb den Mauszeiger über den Rand deines Bildschirms hinaus, und er läuft auf dem PC daneben weiter. Dieser PC sieht nur eine USB‑Tastatur und ‑Maus, deshalb musst du dort nichts installieren.</p>
+  <div class="cta"><a class="btn button-md" href="#start">Teile und Einrichtung ansehen<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a></div>
+  <ul class="stats caption-2 muted" aria-label="Eckdaten">
+    <li><b class="heading-5">0</b>Treiber auf den anderen PCs</li>
+    <li><b class="heading-5">6</b>weitere PCs pro Haupt‑PC</li>
+    <li><b class="heading-5">0,5 s</b>bis alle Tasten losgelassen sind, wenn die Verbindung abreißt</li>
+  </ul>
+
+  <figure class="stage reveal">
+    <svg viewBox="0 0 960 390" role="img" aria-label="Der Mauszeiger wandert über den Bildschirm des Haupt-PCs nach rechts, verlässt ihn am Rand und erscheint auf dem Bildschirm des anderen PCs. Je ein Dongle pro PC verbindet sie per Funk.">
+      <!-- Main PC -->
+      <rect class="mon" x="60" y="20" width="380" height="240" rx="16"/>
+      <rect class="scr" x="72" y="32" width="356" height="216" rx="4"/>
+      <rect class="win" x="96" y="56" width="200" height="130" rx="6"/>
+      <rect class="bar" x="108" y="70" width="80" height="8" rx="4"/>
+      <rect class="bar" x="108" y="90" width="150" height="6" rx="3"/>
+      <rect class="bar" x="108" y="104" width="120" height="6" rx="3"/>
+      <rect class="win" x="250" y="140" width="150" height="88" rx="6"/>
+      <rect class="bar" x="262" y="154" width="60" height="8" rx="4"/>
+      <line class="edge edge-l" x1="428" y1="48" x2="428" y2="232"/>
+      <rect class="stand" x="230" y="260" width="40" height="36" />
+      <rect class="stand" x="176" y="296" width="148" height="10" rx="5"/>
+      <rect class="dongle" x="338" y="300" width="40" height="14" rx="4"/>
+      <text class="label" x="250" y="338" text-anchor="middle">Haupt‑PC</text>
+      <text class="label-sm" x="250" y="356" text-anchor="middle">EdgeHop‑App</text>
+
+      <!-- Other PC -->
+      <rect class="mon" x="520" y="20" width="380" height="240" rx="16"/>
+      <rect class="scr" x="532" y="32" width="356" height="216" rx="4"/>
+      <rect class="win" x="620" y="64" width="230" height="150" rx="6"/>
+      <rect class="bar" x="632" y="78" width="90" height="8" rx="4"/>
+      <rect class="bar" x="632" y="98" width="170" height="6" rx="3"/>
+      <rect class="bar" x="632" y="112" width="130" height="6" rx="3"/>
+      <rect class="bar" x="632" y="126" width="150" height="6" rx="3"/>
+      <line class="edge edge-r" x1="532" y1="48" x2="532" y2="232"/>
+      <rect class="stand" x="690" y="260" width="40" height="36" />
+      <rect class="stand" x="636" y="296" width="148" height="10" rx="5"/>
+      <rect class="dongle" x="582" y="300" width="40" height="14" rx="4"/>
+      <text class="label" x="710" y="338" text-anchor="middle">Anderer PC</text>
+      <text class="label-sm" x="710" y="356" text-anchor="middle">sieht Tastatur und Maus</text>
+
+      <!-- Radio link -->
+      <path class="arc" d="M378 307 C 420 352, 540 352, 582 307"/>
+      <circle class="wave w1" cx="440" cy="337" r="3"/>
+      <circle class="wave w2" cx="480" cy="341" r="3"/>
+      <circle class="wave w3" cx="520" cy="337" r="3"/>
+      <text class="label-sm" x="480" y="378" text-anchor="middle">verschlüsselter Funk</text>
+
+      <!-- Pointer -->
+      <g class="cur cur-a"><path d="M0 0 L0 22 L6 16.5 L10 25 L13.5 23.5 L9.5 15 L17 15 Z"/></g>
+      <g class="cur cur-b"><path d="M0 0 L0 22 L6 16.5 L10 25 L13.5 23.5 L9.5 15 L17 15 Z"/></g>
+    </svg>
+  </figure>
+</header>
+
+<section id="how" class="wrap">
+  <div class="section-head reveal">
+    <p class="eyebrow caption-3">So funktioniert’s</p>
+    <h2 class="heading-2">Deine Eingaben, per Funk zu einem Dongle, der sich als Tastatur ausgibt</h2>
+  </div>
+  <ol class="steps reveal">
+    <li><span class="num mono caption-4">01</span><h3 class="heading-6">Die App beobachtet den Rand</h3><p class="body-3 muted">Eine kleine App auf deinem Haupt‑PC verfolgt Tastatur und Maus. Verlässt der Mauszeiger den Bildschirm in Richtung eines anderen PCs, übernimmt sie deine Eingaben.</p></li>
+    <li><span class="num mono caption-4">02</span><h3 class="heading-6">Dongles reichen sie weiter</h3><p class="body-3 muted">Sie schickt die Eingaben an den Dongle an deinem Haupt‑PC, der sie per Funk an den Dongle im anderen PC weitergibt. Die Dongles sprechen direkt miteinander und gehen nie in dein WLAN.</p></li>
+    <li><span class="num mono caption-4">03</span><h3 class="heading-6">Der andere PC sieht eine Tastatur</h3><p class="body-3 muted">Dieser Dongle meldet sich als ganz normale USB‑Tastatur und ‑Maus. Windows nutzt dafür seinen eingebauten Treiber, du musst also nichts installieren.</p></li>
+  </ol>
+  <div class="diagram reveal">
+    <svg viewBox="0 0 860 220" role="img" aria-label="Tastatur und Maus hängen am Haupt-PC. Die EdgeHop-App schickt die Eingaben per USB an einen Dongle, der sie über eine verschlüsselte Funkverbindung an einen Dongle in jedem anderen PC sendet. Jeder davon arbeitet als USB-Tastatur und -Maus.">
+      <rect class="d-box" x="10" y="65" width="200" height="90" rx="12"/>
+      <text class="d-t" x="110" y="104" text-anchor="middle">Dein Haupt‑PC</text>
+      <text class="d-s" x="110" y="126" text-anchor="middle">EdgeHop‑App (Windows)</text>
+      <line class="d-line" x1="210" y1="110" x2="268" y2="110"/>
+      <text class="d-s" x="239" y="100" text-anchor="middle">USB</text>
+      <rect class="d-key" x="268" y="88" width="110" height="44" rx="8"/>
+      <text class="d-k" x="323" y="115" text-anchor="middle">Dongle</text>
+      <path class="d-radio" d="M378 110 C 440 110, 440 52, 500 52"/>
+      <path class="d-radio" d="M378 110 C 440 110, 440 168, 500 168"/>
+      <text class="d-s" x="452" y="114">verschlüsselter Funk</text>
+      <rect class="d-key" x="500" y="30" width="110" height="44" rx="8"/>
+      <text class="d-k" x="555" y="57" text-anchor="middle">Dongle</text>
+      <rect class="d-key" x="500" y="146" width="110" height="44" rx="8"/>
+      <text class="d-k" x="555" y="173" text-anchor="middle">Dongle</text>
+      <line class="d-line" x1="610" y1="52" x2="668" y2="52"/>
+      <line class="d-line" x1="610" y1="168" x2="668" y2="168"/>
+      <text class="d-s" x="639" y="42" text-anchor="middle">USB</text>
+      <text class="d-s" x="639" y="158" text-anchor="middle">USB</text>
+      <rect class="d-box" x="668" y="15" width="182" height="74" rx="12"/>
+      <text class="d-t" x="759" y="47" text-anchor="middle">Anderer PC</text>
+      <text class="d-s" x="759" y="68" text-anchor="middle">sieht Tastatur und Maus</text>
+      <rect class="d-box" x="668" y="131" width="182" height="74" rx="12"/>
+      <text class="d-t" x="759" y="163" text-anchor="middle">Anderer PC</text>
+      <text class="d-s" x="759" y="184" text-anchor="middle">sieht Tastatur und Maus</text>
+    </svg>
+  </div>
+</section>
+
+<section id="features" class="wrap">
+  <div class="section-head reveal">
+    <p class="eyebrow caption-3">Was anders ist</p>
+    <h2 class="heading-2">Gemacht für die PCs, an denen du nichts ändern darfst</h2>
+    <p class="title-2">Software‑KVM‑Tools brauchen auf jedem Rechner eine App. EdgeHop braucht nur eine, auf deinem.</p>
+  </div>
+  <div class="bento">
+    <article class="tile wide reveal">
+      <span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-usb"/></svg></span>
+      <h3 class="heading-5">Läuft auf abgeschotteten PCs</h3>
+      <p class="body-3">Jeder andere PC bekommt einen Dongle, der sich als ganz normale USB‑Tastatur und ‑Maus ausgibt. Keine Treiber, keine Adminrechte, kein IT‑Ticket: Das klappt mit dem Firmenlaptop genauso wie mit dem Laborrechner.</p>
+      <p class="fact caption-2"><b class="title-3">0</b>Software auf den anderen PCs installiert</p>
+    </article>
+    <article class="tile narrow reveal">
+      <span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-cross"/></svg></span>
+      <h3 class="heading-5">Landet genau dort, wo du rübergehst</h3>
+      <p class="body-3">Der Mauszeiger wird als absolute Position übertragen und kommt deshalb auf der richtigen Höhe an, egal wie die Maus am anderen PC eingestellt ist. Die Bildschirme ordnest du per Drag and Drop im Layout‑Editor an.</p>
+    </article>
+    <article class="tile narrow reveal">
+      <span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+      <h3 class="heading-5">Bleibt aus deinem Netzwerk raus</h3>
+      <p class="body-3">Die Dongles werden per USB gekoppelt und sprechen nur mit ihrem Partner. Die Verbindung ist verschlüsselt, jedes Paket wird authentifiziert.</p>
+    </article>
+    <article class="tile wide reveal">
+      <span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-plugs"/></svg></span>
+      <h3 class="heading-5">Keine hängenden Tasten, wenn die Verbindung abreißt</h3>
+      <p class="body-3">Geh außer Reichweite oder zieh mitten im Tippen den Dongle am Haupt‑PC ab: Der Dongle am anderen PC bemerkt die Funkstille und lässt von selbst alle Tasten und Maustasten los.</p>
+      <p class="fact caption-2"><b class="title-3">0,5 s</b>bis alle Tasten und Maustasten losgelassen sind</p>
+    </article>
+  </div>
+</section>
+
+<section class="tagline wrap" aria-label="Kurz gesagt">
+  <p class="heading-2" data-words>Deine anderen PCs merken nie, dass EdgeHop da ist. Für sie ist es einfach eine Tastatur und eine Maus.</p>
+</section>
+
+<section id="hotkeys" class="wrap">
+  <div class="split">
+    <div class="reveal">
+      <div class="section-head">
+        <p class="eyebrow caption-3">Außerdem</p>
+        <h2 class="heading-2">Die Kleinigkeiten, die ein Schreibtisch voller PCs braucht</h2>
+      </div>
+      <ul class="list">
+        <li><span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-clip"/></svg></span><div><h3 class="title-2">Zwischenablage abtippen lassen</h3><p class="body-3">Schick Text aus der Zwischenablage als Tastenanschläge an den anderen PC. Deutsches und US‑Tastaturlayout werden unterstützt.</p></div></li>
+        <li><span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-speaker"/></svg></span><div><h3 class="title-2">Medientasten und Zusatztasten der Maus</h3><p class="body-3">Lautstärke, Play und Pause, die Vor‑ und Zurück‑Tasten der Maus und horizontales Scrollen werden weitergegeben.</p></div></li>
+        <li><span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-moon"/></svg></span><div><h3 class="title-2">Die anderen PCs wach halten</h3><p class="body-3">Die anderen PCs bleiben wach und entsperrt, solange du an deinem Haupt‑PC arbeitest, oder nur, solange die Anwesenheitserkennung von Home Assistant dich im Raum sieht. Ihre Dongles schubsen den Mauszeiger nach 30 Sekunden ohne Eingabe ein winziges Stück an und hören auf, sobald dein Haupt‑PC schläft oder du den Raum verlässt.</p></div></li>
+        <li><span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></span><div><h3 class="title-2">Mauszeiger festhalten</h3><p class="body-3">Mit der Rollen‑Taste bleibt der Mauszeiger auf dem aktuellen Bildschirm, wenn du nah am Rand arbeitest.</p></div></li>
+      </ul>
+    </div>
+    <div class="keys reveal">
+      <h3 class="heading-6">Tastenkürzel</h3>
+      <table class="body-6" aria-label="Standard‑Tastenkürzel">
+        <tr><td>Zu Bildschirm n springen (1 ist der Haupt‑PC)</td><td><kbd>Strg</kbd><span class="plus">+</span><kbd>Alt</kbd><span class="plus">+</span><kbd>1…9</kbd></td></tr>
+        <tr><td>Zurück zum Haupt‑PC</td><td><kbd>Strg</kbd><span class="plus">+</span><kbd>Alt</kbd><span class="plus">+</span><kbd>Pos1</kbd></td></tr>
+        <tr><td>Mauszeiger auf diesem Bildschirm halten</td><td><kbd>Rollen</kbd></td></tr>
+        <tr><td>Zwischenablage auf dem anderen PC abtippen</td><td><kbd>Strg</kbd><span class="plus">+</span><kbd>Alt</kbd><span class="plus">+</span><kbd>V</kbd></td></tr>
+        <tr><td>Strg+Alt+Entf an den anderen PC senden</td><td><kbd>Strg</kbd><span class="plus">+</span><kbd>Alt</kbd><span class="plus">+</span><kbd>Ende</kbd></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="start" class="wrap">
+  <div class="section-head reveal">
+    <p class="eyebrow caption-3">Das brauchst du</p>
+    <h2 class="heading-2">Ein paar ESP32‑Boards und ein Windows‑PC</h2>
+    <p class="title-2">Die Einrichtung dauert fünf Schritte. Gekoppelt wird per USB, du tippst also nichts in ein Funkmenü.</p>
+  </div>
+  <div class="need">
+    <div class="card reveal">
+      <h3 class="heading-6">Teile</h3>
+      <ul class="checks body-3">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ein ESP32‑S3‑Board mit nativem USB‑Anschluss für jeden PC, den du steuern willst.</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ein weiteres Board für deinen Haupt‑PC. Das darf ein ESP32‑S3 oder ein ESP32‑C6 sein.</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ein Haupt‑PC mit Windows 10 oder 11. Auf den anderen PCs läuft vorerst ebenfalls Windows.</span></li>
+      </ul>
+    </div>
+    <div class="card reveal">
+      <h3 class="heading-6">Einrichtung</h3>
+      <ol class="setup body-3">
+        <li><span>Firmware mit PlatformIO bauen und auf jedes Board flashen.</span></li>
+        <li><span>EdgeHop‑App auf dem Haupt‑PC bauen und starten (.NET 8).</span></li>
+        <li><span>Board für den Haupt‑PC einstecken und „Set up master dongle“ wählen.</span></li>
+        <li><span>Die anderen Boards nacheinander einstecken, koppeln und dann an ihren PC umstecken.</span></li>
+        <li><span>Die Bildschirme im Layout‑Editor an ihren Platz ziehen.</span></li>
+      </ol>
+    </div>
+  </div>
+  <p class="notice body-6 reveal"><i aria-hidden="true"></i><span><strong>Früher Prototyp.</strong> Firmware und Windows‑App lassen sich bauen, die Umschaltlogik ist mit Unit‑Tests abgedeckt. Die Tests auf echter Hardware haben gerade erst begonnen. Fertige Downloads gibt es noch nicht, du baust es also selbst aus dem <a href="https://github.com/Downlord/EdgeHop">Quellcode auf GitHub</a>.</span></p>
+</section>
+
+<section id="faq" class="wrap">
+  <div class="faq">
+    <div class="section-head reveal">
+      <p class="eyebrow caption-3">FAQ</p>
+      <h2 class="heading-2">Fragen und Grenzen</h2>
+    </div>
+    <div class="reveal">
+      <details><summary class="title-2">Brauche ich auf den anderen PCs wirklich nichts?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Nichts. Der Dongle meldet sich als ganz normale USB‑Tastatur und ‑Maus, und dafür hat jeder PC schon einen Treiber. Keine Software, keine Treiber, keine Adminrechte.</p></details>
+      <details><summary class="title-2">Nutzt es mein WLAN?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Nein. Die Dongles funken direkt miteinander und gehen nie in dein Netzwerk. Sie werden per USB gekoppelt, sprechen nur mit ihrem Partner, und jedes Paket ist verschlüsselt und authentifiziert.</p></details>
+      <details><summary class="title-2">Wie viele PCs kann ich steuern?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Bis zu sechs weitere PCs pro Haupt‑PC, bei einer Reichweite von etwa einem Raum.</p></details>
+      <details><summary class="title-2">Müssen die anderen PCs unter Windows laufen?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Der Haupt‑PC läuft unter Windows 10 oder 11. Für die anderen PCs wird vorerst ebenfalls Windows angenommen.</p></details>
+      <details><summary class="title-2">Dürfen die anderen PCs mehrere Monitore haben?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Noch nicht. Für jeden anderen PC wird ein Monitor angenommen.</p></details>
+      <details><summary class="title-2">Kann ich Dateien oder Bilder rüberkopieren?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Nein. Die Zwischenablage geht nur in eine Richtung, vom Haupt‑PC aus, und kommt als getippter Text an. Deutsches und US‑Tastaturlayout werden unterstützt.</p></details>
+      <details><summary class="title-2">Was passiert, wenn die Funkverbindung abreißt?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Der Dongle am anderen PC lässt innerhalb einer halben Sekunde alle Tasten und Maustasten los, damit nichts gedrückt hängen bleibt.</p></details>
+      <details><summary class="title-2">Sperren sich die anderen PCs, während ich am Haupt‑PC arbeite?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Nicht, wenn du das Wachhalten einschaltest. Steht es auf „On“, bleiben die anderen PCs wach, solange dein Haupt‑PC wach ist. Steht es auf „Follow Home Assistant“, bleiben sie nur wach, solange ein Präsenz‑ oder Belegungssensor in Home Assistant meldet, dass du im Raum bist. Der Schubser kommt erst nach 30 Sekunden ohne Eingabe an diesem PC und stört also nie, während du daran arbeitest. Spätestens 30 Sekunden nachdem dein Haupt‑PC schlafen geht, du dich abmeldest oder der Sensor den Raum als leer meldet, hört er auf.</p></details>
+      <details><summary class="title-2">Kann es einen schlafenden PC aufwecken?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Nur wenn auf diesem PC das Aufwecken per USB für den Dongle erlaubt ist.</p></details>
+      <details><summary class="title-2">Wo bekomme ich es?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Fertige Downloads gibt es noch nicht. Firmware, Windows‑App und Spezifikation liegen auf GitHub unter <a href="https://github.com/Downlord/EdgeHop">github.com/Downlord/EdgeHop</a>. Die Firmware baust du mit PlatformIO, die App mit .NET 8.</p></details>
+      <details><summary class="title-2">Hat das etwas mit Synergy zu tun?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Nein. EdgeHop ist ein unabhängiges Hobbyprojekt und hat nichts mit Symless oder Synergy zu tun.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final wrap" aria-labelledby="final-h">
+  <div class="box reveal">
+    <h2 class="heading-2" id="final-h">Eine Tastatur und Maus<br class="br-lg"> für mehrere PCs</h2>
+    <p class="title-2">Eine Handvoll ESP32‑Boards, eine App auf deinem Haupt‑PC und nichts auf den übrigen.</p>
+    <a class="btn button-md" href="#start">Teile und Einrichtung ansehen<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+    <div><a class="alt-link caption-1" href="https://github.com/Downlord/EdgeHop"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Quellcode auf GitHub ansehen</a></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap caption-2">
+  <div class="row">
+    <span>EdgeHop ist ein unabhängiges Hobbyprojekt und hat nichts mit Symless oder Synergy zu tun.</span>
+    <span><a href="https://github.com/Downlord/EdgeHop">Quellcode auf GitHub</a> · <a href="#privacy">Datenschutz</a></span>
+  </div>
+  <p id="privacy">Datenschutz: Diese Seite setzt keine Cookies, nutzt keine Analysetools und lädt ihre Schriften von dieser Website, nicht von Dritten. Sie wird auf GitHub Pages gehostet; GitHub protokolliert Aufrufe möglicherweise, wie in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a> beschrieben.</p>
+</footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Scroll reveals, once per element
+  var els = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -10% 0px" });
+    els.forEach(function (el) { io.observe(el); });
+  } else { els.forEach(function (el) { el.classList.add("in"); }); }
+
+  // Current section in the nav
+  var links = document.querySelectorAll(".nav-links a");
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.removeAttribute("aria-current"); });
+        var a = map[e.target.id]; if (a) a.setAttribute("aria-current", "true");
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    ["top", "how", "features", "hotkeys", "start", "faq"].forEach(function (id) {
+      var s = document.getElementById(id); if (s) spy.observe(s);
+    });
+  }
+
+  // Remember an explicit language choice so the automatic redirect never overrides it
+  document.querySelectorAll("[data-lang]").forEach(function (a) {
+    a.addEventListener("click", function () { try { localStorage.setItem("edgehop-lang", a.getAttribute("data-lang")); } catch (e) {} });
+  });
+
+  // Mobile menu
+  var btn = document.querySelector(".menu-btn"), panel = document.getElementById("panel");
+  function setMenu(open) {
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.setAttribute("aria-label", open ? "Menü schließen" : "Menü öffnen");
+    document.body.style.overflow = open ? "hidden" : "";
+    if (open) { panel.hidden = false; requestAnimationFrame(function () { requestAnimationFrame(function () { panel.classList.add("open"); }); }); }
+    else { panel.classList.remove("open"); panel.hidden = true; }
+  }
+  btn.addEventListener("click", function () { setMenu(btn.getAttribute("aria-expanded") !== "true"); });
+  panel.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) { setMenu(false); btn.focus(); } });
+  window.matchMedia("(min-width: 961px)").addEventListener("change", function (m) { if (m.matches) setMenu(false); });
+
+  // Tagline: words light up one at a time as they cross a line at 65% of the viewport
+  var tag = document.querySelector("[data-words]");
+  if (tag && !reduce) {
+    var words = tag.textContent.trim().split(/\s+/);
+    tag.setAttribute("aria-label", tag.textContent.trim());
+    tag.innerHTML = words.map(function (w) { return '<span class="w" aria-hidden="true">' + w + "</span>"; }).join(" ");
+    var spans = tag.querySelectorAll(".w"), ticking = false;
+    function update() {
+      ticking = false;
+      var line = window.innerHeight * 0.65;
+      spans.forEach(function (s) { if (s.getBoundingClientRect().top < line) s.classList.add("on"); });
+      if (spans[spans.length - 1].classList.contains("on")) window.removeEventListener("scroll", onScroll);
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update();
+  }
+})();
+</script>
+</body>
+</html>
