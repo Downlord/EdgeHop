@@ -17,6 +17,7 @@
     <AssemblyName>EdgeHop</AssemblyName>
     <RootNamespace>EdgeHop.App</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>EdgeHop.ico</ApplicationIcon>
   </PropertyGroup>
 
 </Project>

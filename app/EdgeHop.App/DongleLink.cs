@@ -112,10 +112,12 @@ public sealed class DonglePort : IDisposable
 /// <summary>Finds the master dongle, keeps the connection alive and tracks which slaves are reachable.</summary>
 public sealed class DongleManager : IDongle, IDisposable
 {
-    // The first must match USB_VID / USB_PID_CDC in firmware/src/usb_dev.c. The second is the built-in
-    // serial port of chips without a USB device controller (ESP32-C6 master dongles). Other Espressif
-    // boards show up under it too, so every candidate is asked for its ID before it is used.
-    private static readonly string[] UsbIds = { @"VID_1209&PID_0001", @"VID_303A&PID_1001&MI_00" };
+    // The first two must match USB_VID / USB_PID_CDC in firmware/src/usb_dev.c. Windows registers the CDC
+    // port under the MI_00 interface key when it enumerates the device as composite, and under the plain
+    // key otherwise. The last is the built-in serial port of chips without a USB device controller
+    // (ESP32-C6 master dongles). Other Espressif boards show up under it too, so every candidate is
+    // asked for its ID before it is used.
+    private static readonly string[] UsbIds = { @"VID_1209&PID_0001&MI_00", @"VID_1209&PID_0001", @"VID_303A&PID_1001&MI_00" };
 
     private readonly object _sync = new();
     private readonly HashSet<byte> _up = new();

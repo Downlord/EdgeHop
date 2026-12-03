@@ -33,8 +33,10 @@ public sealed class TrayApp : ApplicationContext
     private LayoutForm? _form;
     private string _iconState = "";
 
-    public TrayApp()
+    public TrayApp(WaitHandle showSignal)
     {
+        // Set by a second start of EdgeHop.exe (see Program.Main).
+        ThreadPool.RegisterWaitForSingleObject(showSignal, (_, _) => Post(ShowLayout), null, Timeout.Infinite, false);
         _ = _ui.Handle;  // create the handle on the UI thread so other threads can post to it
         _settings = Settings.Load(_settingsPath);
         RefreshMonitors();
@@ -159,7 +161,12 @@ public sealed class TrayApp : ApplicationContext
 
     private void ShowLayout()
     {
-        if (_form is { IsDisposed: false }) { _form.Activate(); return; }
+        if (_form is { IsDisposed: false })
+        {
+            if (_form.WindowState == FormWindowState.Minimized) _form.WindowState = FormWindowState.Normal;
+            _form.Activate();
+            return;
+        }
         _router.SwitchToMaster();
         _form = new LayoutForm(_settings, _dongles, ApplySettings);
         _form.Show();

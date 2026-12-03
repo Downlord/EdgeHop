@@ -37,6 +37,7 @@ public sealed class LayoutForm : Form
         _apply = apply;
 
         Text = "EdgeHop – screens and settings";
+        Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
         ClientSize = new Size(1000, 600);
         MinimumSize = new Size(820, 520);
         StartPosition = FormStartPosition.CenterScreen;
