@@ -182,10 +182,60 @@ def case():
     return s.render("Printed EdgeHop case, base and lid")
 
 
+def shade(hex_color, f):
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return "#%02X%02X%02X" % tuple(max(0, min(255, round(v * f))) for v in (r, g, b))
+
+
+def rounded_section(w, h, r, n=6):
+    """Points of a rounded rectangle centred on 0 in the (y, z) plane, counter clockwise."""
+    pts = []
+    for cy, cz, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n)
+            pts.append((cy + r * math.cos(a), cz + r * math.sin(a)))
+    return pts
+
+
+def extrude_x(s, x0, x1, yc, zc, w, h, r, color, key, cap=None):
+    """A rounded bar along x: visible side strips, then the +x end cap on top."""
+    sec = rounded_section(w, h, r)
+    for i in range(len(sec)):
+        (ya, za), (yb, zb) = sec[i], sec[(i + 1) % len(sec)]
+        ny, nz = (zb - za), -(yb - ya)            # outward normal of this strip (counter clockwise order)
+        ln = math.hypot(ny, nz) or 1
+        ny, nz = ny / ln, nz / ln
+        if ny + nz <= 0.02:                        # faces away from the viewer
+            continue
+        wy, wz = max(ny, 0), max(nz, 0)
+        f = (wz * 1.0 + wy * 0.78) / (wz + wy)
+        s.flat([(x0, yc + ya, zc + za), (x1, yc + ya, zc + za), (x1, yc + yb, zc + zb), (x0, yc + yb, zc + zb)],
+               shade(color, f), key=(key, 0, nz))
+    s.flat([(x1, yc + y, zc + z) for y, z in sec], cap or shade(color, 0.66), key=(key, 1, 0))
+
+
+def adapter():
+    s = Scene()
+    BODY, METAL_C = "#5B606B", "#D9DEE4"
+    pl_w, pl_h, pl_l = 8.25, 2.4, 6.65             # USB-C plug shell
+    bw, bh, bl = 11.0, 5.2, 12.0                   # adapter body
+    extrude_x(s, -pl_l, 0.5, 0, 0, pl_w, pl_h, 1.15, METAL_C, key=0)
+    extrude_x(s, 0, bl, 0, 0, bw, bh, 2.2, BODY, key=1)
+    extrude_x(s, bl - 0.5, bl + pl_l, 0, 0, pl_w, pl_h, 1.15, METAL_C, key=2)
+    # opening of the near plug with its contact row
+    xe = bl + pl_l
+    s.flat([(xe, y, z) for y, z in rounded_section(pl_w - 1.0, pl_h - 0.9, 0.7)], "#2B2E34", key=(3, 0, 0))
+    for i in range(12):
+        y = -2.9 + i * 0.53
+        s.flat([(xe, y - 0.12, -0.12), (xe, y + 0.12, -0.12), (xe, y + 0.12, 0.12), (xe, y - 0.12, 0.12)], "#D9B15A", key=(3, 1, i))
+    return s.render("USB-C male to male adapter", pad=24)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "supermini.svg").write_text(board(), encoding="utf-8", newline="\n")
     (OUT / "case.svg").write_text(case(), encoding="utf-8", newline="\n")
+    (OUT / "usbc-adapter.svg").write_text(adapter(), encoding="utf-8", newline="\n")
     print(f"wrote {OUT / 'supermini.svg'} and {OUT / 'case.svg'}  (case {OW:.1f} x {OL:.1f} x {BASE_H + LID_T:.1f} mm)")
 
 

@@ -329,7 +329,7 @@
   .plus { color: var(--muted); margin-inline: var(--s-25); }
 
   /* Hardware */
-  .hw { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-200); }
+  .hw { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-200); }
   .hw-card {
     margin: 0; padding: var(--s-400); border: 1px solid var(--line); border-radius: var(--r-3xl); background: var(--surface);
     display: flex; flex-direction: column; gap: var(--s-300);
@@ -653,6 +653,10 @@
       <div class="hw-art"><img src="../img/case.svg" width="469" height="588" loading="lazy" alt="Explosionszeichnung des gedruckten Gehäuses: Der Deckel schwebt über der Unterschale. Im Deckel sitzen zwei flexible Zungen für die Taster und Fenster für beide LEDs, die Unterschale hat einen Ausschnitt für den USB‑C‑Anschluss."></div>
       <figcaption><span class="title-2">Gedrucktes Gehäuse</span><span class="caption-2 muted">20,9 × 25,4 × 7,7 mm, Unterschale und Deckel. Flexible Zungen drücken BOOT und RESET, Fenster zeigen beide LEDs. <a href="https://github.com/Downlord/EdgeHop/tree/main/enclosure/esp32-s3-supermini">STL‑ und OpenSCAD‑Dateien auf GitHub</a></span></figcaption>
     </figure>
+    <figure class="hw-card reveal">
+      <div class="hw-art"><img src="../img/usbc-adapter.svg" width="368" height="249" loading="lazy" alt="Stilisierte Zeichnung eines kurzen USB‑C‑Adapters, Stecker auf Stecker: ein kleiner grauer Körper mit je einem USB‑C‑Stecker an beiden Enden."></div>
+      <figcaption><span class="title-2">USB‑C‑Adapter für Laptops</span><span class="caption-2 muted">Mit einem kurzen USB‑C‑Adapter (Stecker auf Stecker) steckst du einen Dongle direkt in den USB‑C‑Anschluss eines Laptops, ganz ohne Kabel.</span></figcaption>
+    </figure>
   </div>
 </section>
 
@@ -669,6 +673,7 @@
         <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ein ESP32‑S3‑Board mit nativem USB‑Anschluss für jeden PC, den du steuern willst, zum Beispiel der oben gezeigte SuperMini.</span></li>
         <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ein weiteres Board für deinen Haupt‑PC. Das darf ein ESP32‑S3 oder ein ESP32‑C6 sein.</span></li>
         <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ein Haupt‑PC mit Windows 10 oder 11. Auf den anderen PCs läuft vorerst ebenfalls Windows.</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Optional: ein kurzer USB‑C‑Adapter (Stecker auf Stecker) für jeden Dongle, den du direkt in einen Laptop stecken willst.</span></li>
       </ul>
     </div>
     <div class="card reveal">

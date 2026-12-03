@@ -151,6 +151,13 @@ TEXT = [
     ("20.9 × 25.4 × 7.7 mm, base and lid. Flexible tabs press BOOT and RESET, and windows show both LEDs.",
      "20,9 × 25,4 × 7,7 mm, Unterschale und Deckel. Flexible Zungen drücken BOOT und RESET, Fenster zeigen beide LEDs."),
     ("STL and OpenSCAD files on GitHub", "STL‑ und OpenSCAD‑Dateien auf GitHub"),
+    ("Stylized drawing of a short USB‑C male to male adapter: a small grey body with a USB‑C plug at each end.",
+     "Stilisierte Zeichnung eines kurzen USB‑C‑Adapters, Stecker auf Stecker: ein kleiner grauer Körper mit je einem USB‑C‑Stecker an beiden Enden."),
+    ("USB‑C adapter for laptops", "USB‑C‑Adapter für Laptops"),
+    ("A short USB‑C male to male adapter lets you plug a dongle straight into a laptop's USB‑C port, without a cable.",
+     "Mit einem kurzen USB‑C‑Adapter (Stecker auf Stecker) steckst du einen Dongle direkt in den USB‑C‑Anschluss eines Laptops, ganz ohne Kabel."),
+    ("Optional: a short USB‑C male to male adapter for each dongle you want to plug straight into a laptop.",
+     "Optional: ein kurzer USB‑C‑Adapter (Stecker auf Stecker) für jeden Dongle, den du direkt in einen Laptop stecken willst."),
 
     # What you need
     ("A few ESP32 boards and a Windows PC", "Ein paar ESP32‑Boards und ein Windows‑PC"),
