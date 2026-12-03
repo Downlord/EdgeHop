@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · EdgeHop</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/edgehop-site/favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Geist"; src: url("/edgehop-site/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root { color-scheme: dark; --bg: #000000; --surface: #181818; --line: #313131; --ink: #EDEDED; --muted: #9B9B9B; --accent: #3C6EC8; --accent-hover: #4A7BD4; --link: #8FB0F0; --h-from: #FFFFFF; --h-to: #9B9B9B; --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+  @media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: #FFFFFF; --surface: #F6F6F5; --line: #DADAD7; --ink: #111111; --muted: #5F5F5F; --accent-hover: #3462B5; --link: #2F5CB0; --h-from: #000000; --h-to: #666666; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--ink); font-family: "Geist", ui-sans-serif, system-ui, sans-serif; text-align: center; -webkit-font-smoothing: antialiased; }
+  .code { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--link); margin: 0 0 16px; }
+  h1 { font-size: 3rem; line-height: 3rem; font-weight: 600; letter-spacing: -0.025em; margin: 0; max-width: 680px; text-wrap: balance;
+       background: linear-gradient(90deg, var(--h-from), var(--h-to)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 4px; }
+  p.lead { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; color: var(--muted); margin: 24px auto 32px; max-width: 480px; text-wrap: pretty; }
+  a.btn { display: inline-block; padding: 8px 12px; border-radius: 8px; background: var(--accent); color: #FFFFFF; text-decoration: none; font-size: 1rem; line-height: 1.5rem; font-weight: 600; transition: background-color 300ms var(--ease), transform 300ms var(--ease); }
+  a.btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  a.btn:active { transform: scale(0.98); }
+  a.btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  @media (max-width: 640px) { h1 { font-size: 1.875rem; line-height: 2.25rem; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="code">404</p>
+  <h1>This pointer went past the last screen</h1>
+  <p class="lead">There is no page at this address. The EdgeHop site is a single page.</p>
+  <a class="btn" href="/edgehop-site/">Back to EdgeHop</a>
+</main>
+</body>
+</html>
