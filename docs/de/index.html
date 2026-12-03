@@ -358,6 +358,21 @@
   }
   .notice i { width: 8px; height: 8px; margin-top: var(--s-75); border-radius: var(--r-full); background: #E0A030; flex: none; }
 
+  /* AI install prompt */
+  .ai { margin-top: var(--s-200); display: grid; gap: var(--s-300); }
+  .ai-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-300); }
+  .ai-head h3 { margin-bottom: var(--s-75); }
+  .ai-head p { max-width: 680px; }
+  .copy { flex: none; }
+  .copy.done { background: #2E8B57; }
+  .prompt {
+    margin: 0; padding: var(--s-300); border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--bg);
+    font-size: 0.75rem; line-height: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink);
+    max-height: 320px; overflow: auto;
+  }
+  .copy-msg:empty { display: none; }
+  .copy-msg { color: #E5484D; }
+
   /* FAQ */
   .faq { display: grid; grid-template-columns: 1fr 2fr; gap: var(--s-600); }
   .faq dl { border-top: 1px solid var(--line); }
@@ -416,6 +431,8 @@
     .keys td { display: block; padding: 0; border: 0; }
     .keys td:last-child { text-align: left; margin-top: var(--s-75); }
     .final .box { padding: var(--s-600) var(--s-200); }
+    .ai-head { flex-direction: column; }
+    .prompt { padding: var(--s-200); }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -687,6 +704,37 @@
       </ol>
     </div>
   </div>
+  <div class="card ai reveal">
+    <div class="ai-head">
+      <div>
+        <h3 class="heading-6">Oder lass einen KI‑Assistenten das erledigen</h3>
+        <p class="body-3 muted">Füge diesen Prompt in einen KI‑Coding‑Agenten ein, der auf deinem Windows‑PC Befehle ausführen darf, zum Beispiel Claude Code, GitHub Copilot im Agent‑Modus oder Cursor. Er lädt EdgeHop herunter, installiert, was fehlt, flasht deine Boards und richtet die App ein. Bevor er etwas installiert oder flasht, fragt er dich.</p>
+      </div>
+      <button class="btn copy button-sm" type="button" data-copy="ai-prompt" data-done="Kopiert" data-fail="Kopieren hat nicht geklappt. Markiere den Text und kopiere ihn von Hand."><svg class="icon" aria-hidden="true"><use href="#i-clip"/></svg><span>Prompt kopieren</span></button>
+    </div>
+    <pre class="prompt mono" id="ai-prompt" tabindex="0"><code>Installiere EdgeHop (https://github.com/Downlord/EdgeHop) auf diesem Windows-PC und flashe meine ESP32-Dongles.
+Frag mich, bevor du Software installierst oder ein Board flashst. Erkläre jeden Schritt kurz.
+
+1. Prüfe, ob Git, das .NET 8 SDK, Python 3 und PlatformIO Core vorhanden sind. Installiere Fehlendes mit winget
+   (Git.Git, Microsoft.DotNet.SDK.8, Python.Python.3.12) und PlatformIO mit
+   "python -m pip install --user platformio". Öffne danach eine neue Shell, damit PATH aktuell ist.
+2. Klone das Repository nach %USERPROFILE%\EdgeHop und lies README.md und firmware/README.md.
+3. Führe "dotnet test app/EdgeHop.sln" aus und brich ab, wenn Tests fehlschlagen.
+4. Baue die Firmware in firmware/ mit "pio run". Nutze PowerShell oder cmd, nie Git Bash (ESP-IDF
+   verweigert MSYS). Setze vorher PYTHONUTF8=1. Der erste Build lädt ESP-IDF und kann 15 Minuten dauern.
+5. Flashe die Boards einzeln. Liste vor jedem Board die COM-Ports auf, bitte mich, das Board einzustecken,
+   und nimm den Port, der neu dazugekommen ist. Fass nie einen Port an, der vorher schon da war.
+   - ESP32-S3 (Master oder jeder andere PC): pio run -t upload --upload-port COMx
+   - ESP32-C6 (nur Master-Dongle):           pio run -e c6 -t upload --upload-port COMx
+   Wenn der Upload keine Verbindung bekommt, lass mich beim Einstecken BOOT gedrückt halten und versuch es erneut.
+   Nach dem Flashen ändert sich der COM-Port; das ist normal.
+6. Veröffentliche die App: dotnet publish app/EdgeHop.App -c Release -o "%LOCALAPPDATA%\EdgeHop".
+   Lege eine Startmenü-Verknüpfung zu EdgeHop.exe an und frag mich, ob sie mit Windows starten soll.
+7. Starte EdgeHop.exe (sie erscheint im Infobereich der Taskleiste) und führe mich durch die Schritte 3 bis 5
+   unter "Getting started" in README.md: Master-Dongle einrichten, die anderen Dongles koppeln,
+   dann die Bildschirme anordnen.</code></pre>
+    <p class="caption-2 copy-msg" role="status" aria-live="polite"></p>
+  </div>
   <p class="notice body-6 reveal"><i aria-hidden="true"></i><span><strong>Früher Prototyp.</strong> Firmware und Windows‑App lassen sich bauen, die Umschaltlogik ist mit Unit‑Tests abgedeckt. Die Tests auf echter Hardware haben gerade erst begonnen. Fertige Downloads gibt es noch nicht, du baust es also selbst aus dem <a href="https://github.com/Downlord/EdgeHop">Quellcode auf GitHub</a>.</span></p>
 </section>
 
@@ -764,6 +812,21 @@
   // Remember an explicit language choice so the automatic redirect never overrides it
   document.querySelectorAll("[data-lang]").forEach(function (a) {
     a.addEventListener("click", function () { try { localStorage.setItem("edgehop-lang", a.getAttribute("data-lang")); } catch (e) {} });
+  });
+
+  // Copy the AI install prompt
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    var label = b.querySelector("span"), text = label.textContent, msg = b.closest(".ai").querySelector(".copy-msg");
+    b.addEventListener("click", function () {
+      var src = document.getElementById(b.getAttribute("data-copy")).textContent;
+      var done = function () {
+        msg.textContent = ""; b.classList.add("done"); label.textContent = b.getAttribute("data-done");
+        setTimeout(function () { b.classList.remove("done"); label.textContent = text; }, 2000);
+      };
+      var fail = function () { msg.textContent = b.getAttribute("data-fail"); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(src).then(done, fail);
+      else fail();
+    });
   });
 
   // Mobile menu

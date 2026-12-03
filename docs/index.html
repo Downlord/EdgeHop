@@ -358,6 +358,21 @@
   }
   .notice i { width: 8px; height: 8px; margin-top: var(--s-75); border-radius: var(--r-full); background: #E0A030; flex: none; }
 
+  /* AI install prompt */
+  .ai { margin-top: var(--s-200); display: grid; gap: var(--s-300); }
+  .ai-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-300); }
+  .ai-head h3 { margin-bottom: var(--s-75); }
+  .ai-head p { max-width: 680px; }
+  .copy { flex: none; }
+  .copy.done { background: #2E8B57; }
+  .prompt {
+    margin: 0; padding: var(--s-300); border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--bg);
+    font-size: 0.75rem; line-height: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink);
+    max-height: 320px; overflow: auto;
+  }
+  .copy-msg:empty { display: none; }
+  .copy-msg { color: #E5484D; }
+
   /* FAQ */
   .faq { display: grid; grid-template-columns: 1fr 2fr; gap: var(--s-600); }
   .faq dl { border-top: 1px solid var(--line); }
@@ -416,6 +431,8 @@
     .keys td { display: block; padding: 0; border: 0; }
     .keys td:last-child { text-align: left; margin-top: var(--s-75); }
     .final .box { padding: var(--s-600) var(--s-200); }
+    .ai-head { flex-direction: column; }
+    .prompt { padding: var(--s-200); }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -687,6 +704,37 @@
       </ol>
     </div>
   </div>
+  <div class="card ai reveal">
+    <div class="ai-head">
+      <div>
+        <h3 class="heading-6">Or let an AI assistant do it</h3>
+        <p class="body-3 muted">Paste this prompt into an AI coding agent that can run commands on your Windows PC, such as Claude Code, GitHub Copilot agent mode or Cursor. It downloads EdgeHop, installs what is missing, flashes your boards and sets up the app, and it asks you before it installs or flashes anything.</p>
+      </div>
+      <button class="btn copy button-sm" type="button" data-copy="ai-prompt" data-done="Copied" data-fail="Copy failed. Select the text and copy it by hand."><svg class="icon" aria-hidden="true"><use href="#i-clip"/></svg><span>Copy prompt</span></button>
+    </div>
+    <pre class="prompt mono" id="ai-prompt" tabindex="0"><code>Install EdgeHop (https://github.com/Downlord/EdgeHop) on this Windows PC and flash my ESP32 dongles.
+Ask me before installing any software and before flashing any board. Explain each step briefly.
+
+1. Check for Git, the .NET 8 SDK, Python 3 and PlatformIO Core. Install missing ones with winget
+   (Git.Git, Microsoft.DotNet.SDK.8, Python.Python.3.12) and PlatformIO with
+   "python -m pip install --user platformio". Open a new shell afterwards so PATH is updated.
+2. Clone the repository into %USERPROFILE%\EdgeHop and read README.md and firmware/README.md.
+3. Run "dotnet test app/EdgeHop.sln" and stop if tests fail.
+4. Build the firmware in firmware/ with "pio run". Use PowerShell or cmd, never Git Bash (ESP-IDF
+   refuses MSYS). Set PYTHONUTF8=1 first. The first build downloads ESP-IDF and can take 15 minutes.
+5. Flash the boards one at a time. Before each, list the COM ports, ask me to plug in the board,
+   and use the port that appeared. Never touch a port that was there before.
+   - ESP32-S3 (master or any other PC):  pio run -t upload --upload-port COMx
+   - ESP32-C6 (master dongle only):      pio run -e c6 -t upload --upload-port COMx
+   If upload cannot connect, have me hold BOOT while plugging the board in, then retry.
+   The COM port changes after flashing; that is expected.
+6. Publish the app: dotnet publish app/EdgeHop.App -c Release -o "%LOCALAPPDATA%\EdgeHop".
+   Create a Start menu shortcut to EdgeHop.exe, and ask me whether it should start with Windows.
+7. Start EdgeHop.exe (it appears in the notification area) and walk me through
+   "Getting started" steps 3 to 5 in README.md: set up the master dongle, pair each other
+   dongle, then arrange the screens.</code></pre>
+    <p class="caption-2 copy-msg" role="status" aria-live="polite"></p>
+  </div>
   <p class="notice body-6 reveal"><i aria-hidden="true"></i><span><strong>Early prototype.</strong> The firmware and the Windows app build, and the switching logic is covered by unit tests. Testing on real hardware has only just begun. There are no ready made downloads yet, so you build it yourself from the <a href="https://github.com/Downlord/EdgeHop">source code on GitHub</a>.</span></p>
 </section>
 
@@ -764,6 +812,21 @@
   // Remember an explicit language choice so the automatic redirect never overrides it
   document.querySelectorAll("[data-lang]").forEach(function (a) {
     a.addEventListener("click", function () { try { localStorage.setItem("edgehop-lang", a.getAttribute("data-lang")); } catch (e) {} });
+  });
+
+  // Copy the AI install prompt
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    var label = b.querySelector("span"), text = label.textContent, msg = b.closest(".ai").querySelector(".copy-msg");
+    b.addEventListener("click", function () {
+      var src = document.getElementById(b.getAttribute("data-copy")).textContent;
+      var done = function () {
+        msg.textContent = ""; b.classList.add("done"); label.textContent = b.getAttribute("data-done");
+        setTimeout(function () { b.classList.remove("done"); label.textContent = text; }, 2000);
+      };
+      var fail = function () { msg.textContent = b.getAttribute("data-fail"); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(src).then(done, fail);
+      else fail();
+    });
   });
 
   // Mobile menu
