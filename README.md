@@ -68,3 +68,4 @@ Hotkeys can be changed in `%AppData%\EdgeHop\settings.json`.
 | `app/EdgeHop.App` | Windows tray app: input hooks, serial link, layout editor |
 | `app/EdgeHop.Tests` | unit tests for the core |
 | `tools/dongle.py` | command-line pairing and test tool, works without the app |
+| `enclosure/esp32-s3-supermini` | 3D-printable dongle case for the ESP32-S3 SuperMini (STL base + lid, OpenSCAD source) |
