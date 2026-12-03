@@ -134,6 +134,16 @@
   }
   .nav-links a:hover { color: var(--ink); background: var(--surface-3); }
   .nav-links a[aria-current="true"] { color: var(--ink); background: var(--surface-3); }
+  .gh-link {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-full); color: var(--muted);
+    transition: color 300ms var(--ease), background-color 300ms var(--ease);
+  }
+  .gh-link:hover { color: var(--ink); background: var(--surface-3); }
+  .gh-link:active { transform: scale(0.98); }
+  .nav-end { display: flex; align-items: center; gap: var(--s-25); }
+  .alt-link { display: inline-flex; align-items: center; gap: var(--s-75); margin-top: var(--s-300); color: var(--muted); }
+  .alt-link:hover { color: var(--ink); }
+  .alt-link .icon { width: 16px; height: 16px; }
   .menu-btn {
     display: none; width: 40px; height: 40px; border: 0; border-radius: var(--r-full);
     background: transparent; color: var(--ink); cursor: pointer; position: relative;
@@ -162,6 +172,7 @@
   .panel.open li:nth-child(3) { transition-delay: 120ms; }
   .panel.open li:nth-child(4) { transition-delay: 180ms; }
   .panel.open li:nth-child(5) { transition-delay: 240ms; }
+  .panel.open li:nth-child(6) { transition-delay: 300ms; }
 
   /* Sections */
   section { padding-block: var(--s-900); }
@@ -401,6 +412,7 @@
   <symbol id="i-lock" viewBox="0 0 256 256"><path d="M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 256 256"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></symbol>
   <symbol id="i-down" viewBox="0 0 256 256"><path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
 </svg>
 
@@ -413,7 +425,10 @@
     <li><a href="#start">What you need</a></li>
     <li><a href="#faq">FAQ</a></li>
   </ul>
+  <div class="nav-end">
+  <a class="gh-link" href="https://github.com/Downlord/EdgeHop" aria-label="Source code on GitHub" title="Source code on GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Open menu"><span></span><span></span></button>
+  </div>
 </nav>
 <div class="panel" id="panel" hidden>
   <ul class="heading-4">
@@ -422,6 +437,7 @@
     <li><a href="#hotkeys">Hotkeys</a></li>
     <li><a href="#start">What you need</a></li>
     <li><a href="#faq">FAQ</a></li>
+    <li><a href="https://github.com/Downlord/EdgeHop">Source code on GitHub</a></li>
   </ul>
 </div>
 
@@ -614,7 +630,7 @@
       </ol>
     </div>
   </div>
-  <p class="notice body-6 reveal"><i aria-hidden="true"></i><span><strong>Early prototype.</strong> The firmware and the Windows app build, and the switching logic is covered by unit tests. Testing on real hardware has only just begun. There are no downloads yet; the source code and build instructions will be published once the hardware tests are done.</span></p>
+  <p class="notice body-6 reveal"><i aria-hidden="true"></i><span><strong>Early prototype.</strong> The firmware and the Windows app build, and the switching logic is covered by unit tests. Testing on real hardware has only just begun. There are no ready made downloads yet, so you build it yourself from the <a href="https://github.com/Downlord/EdgeHop">source code on GitHub</a>.</span></p>
 </section>
 
 <section id="faq" class="wrap">
@@ -633,7 +649,7 @@
       <details><summary class="title-2">What happens if the radio link drops?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">The dongle on the other PC releases every key and button within half a second, so nothing stays pressed down.</p></details>
       <details><summary class="title-2">Will the other PCs lock while I work on the main one?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Not if you turn on keep awake. Set it to On and the other PCs stay awake for as long as your main PC is awake. Set it to Follow Home Assistant and they stay awake only while an occupancy or presence sensor in Home Assistant reports that you are in the room. The nudge only happens after 30 seconds without input on that PC, so it never gets in the way while you use it, and it stops within 30 seconds once your main PC sleeps, you sign out or the sensor reports the room empty.</p></details>
       <details><summary class="title-2">Can it wake a sleeping PC?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">Only if USB wake is enabled for the dongle on that PC.</p></details>
-      <details><summary class="title-2">Where can I download it?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">There are no downloads yet. The source code and build instructions will be published once the hardware tests are done.</p></details>
+      <details><summary class="title-2">Where can I get it?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">There are no ready made downloads yet. The firmware, the Windows app and the specification are on GitHub at <a href="https://github.com/Downlord/EdgeHop">github.com/Downlord/EdgeHop</a>. Build the firmware with PlatformIO and the app with .NET 8.</p></details>
       <details><summary class="title-2">Is this related to Synergy?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p class="body-3">No. EdgeHop is an independent hobby project and is not affiliated with Symless or Synergy.</p></details>
     </div>
   </div>
@@ -644,6 +660,7 @@
     <h2 class="heading-2" id="final-h">One keyboard and mouse<br class="br-lg"> for several PCs</h2>
     <p class="title-2">A handful of ESP32 boards, one app on your main PC, and nothing on the rest.</p>
     <a class="btn button-md" href="#start">See what you need<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+    <div><a class="alt-link caption-1" href="https://github.com/Downlord/EdgeHop"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Browse the source code on GitHub</a></div>
   </div>
 </section>
 
@@ -652,7 +669,7 @@
 <footer class="wrap caption-2">
   <div class="row">
     <span>EdgeHop is an independent hobby project and is not affiliated with Symless or Synergy.</span>
-    <a href="#privacy">Privacy</a>
+    <span><a href="https://github.com/Downlord/EdgeHop">Source code on GitHub</a> · <a href="#privacy">Privacy</a></span>
   </div>
   <p id="privacy">Privacy: this page sets no cookies, runs no analytics and loads its fonts from this site, not from a third party. It is hosted on GitHub Pages; GitHub may log visits as described in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
 </footer>
