@@ -328,6 +328,17 @@
   }
   .plus { color: var(--muted); margin-inline: var(--s-25); }
 
+  /* Hardware */
+  .hw { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-200); }
+  .hw-card {
+    margin: 0; padding: var(--s-400); border: 1px solid var(--line); border-radius: var(--r-3xl); background: var(--surface);
+    display: flex; flex-direction: column; gap: var(--s-300);
+  }
+  .hw-art { aspect-ratio: 4 / 3; position: relative; }
+  .hw-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform 500ms var(--ease); }
+  .hw-card:hover .hw-art img { transform: translateY(-4px) scale(1.02); }
+  .hw-card figcaption { display: grid; gap: var(--s-50); }
+
   /* What you need */
   .need { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-200); }
   .card { padding: var(--s-400); border: 1px solid var(--line); border-radius: var(--r-3xl); background: var(--surface); }
@@ -380,7 +391,7 @@
   .js .reveal.in { opacity: 1; transform: none; }
 
   @media (max-width: 860px) {
-    .steps, .split, .need, .faq { grid-template-columns: 1fr; }
+    .steps, .split, .need, .faq, .hw { grid-template-columns: 1fr; }
     .tile, .tile.wide, .tile.narrow { grid-column: span 6; }
     .faq { gap: 0; }
     .faq .section-head { margin-bottom: var(--s-300); }
@@ -399,7 +410,7 @@
     .tagline .heading-2 { font-size: 1.875rem; line-height: 2.25rem; }
     .br-lg { display: none; }
     .stats { gap: var(--s-300); }
-    .tile, .card { padding: var(--s-300); }
+    .tile, .card, .hw-card { padding: var(--s-300); }
     .diagram { padding: var(--s-200); }
     .keys tr { display: block; border-top: 1px solid var(--line); padding: var(--s-100) var(--s-200); }
     .keys td { display: block; padding: 0; border: 0; }
@@ -627,6 +638,24 @@
   </div>
 </section>
 
+<section id="hardware" class="wrap">
+  <div class="section-head reveal">
+    <p class="eyebrow caption-3">Hardware</p>
+    <h2 class="heading-2">Ein daumengroßer Dongle im gedruckten Gehäuse</h2>
+    <p class="title-2">Jeder Dongle ist ein ESP32‑S3 SuperMini mit nativem USB‑C‑Anschluss. Das Gehäuse wird in zwei Teilen gedruckt, und auch mit Deckel kannst du beide Taster drücken und beide LEDs sehen.</p>
+  </div>
+  <div class="hw">
+    <figure class="hw-card reveal">
+      <div class="hw-art"><img src="../img/supermini.svg" width="414" height="262" loading="lazy" alt="Stilisierte Zeichnung des ESP32‑S3 SuperMini: eine kleine blaue Platine mit USB‑C‑Anschluss an einem Ende, dem ESP32‑S3‑Chip, BOOT‑ und RESET‑Taster, einer Power‑LED und einer RGB‑LED."></div>
+      <figcaption><span class="title-2">ESP32‑S3 SuperMini</span><span class="caption-2 muted">18 × 22,5 mm große Platine mit nativem USB, BOOT‑ und RESET‑Taster und einer RGB‑Status‑LED</span></figcaption>
+    </figure>
+    <figure class="hw-card reveal">
+      <div class="hw-art"><img src="../img/case.svg" width="469" height="588" loading="lazy" alt="Explosionszeichnung des gedruckten Gehäuses: Der Deckel schwebt über der Unterschale. Im Deckel sitzen zwei flexible Zungen für die Taster und Fenster für beide LEDs, die Unterschale hat einen Ausschnitt für den USB‑C‑Anschluss."></div>
+      <figcaption><span class="title-2">Gedrucktes Gehäuse</span><span class="caption-2 muted">20,9 × 25,4 × 7,7 mm, Unterschale und Deckel. Flexible Zungen drücken BOOT und RESET, Fenster zeigen beide LEDs. <a href="https://github.com/Downlord/EdgeHop/tree/main/enclosure/esp32-s3-supermini">STL‑ und OpenSCAD‑Dateien auf GitHub</a></span></figcaption>
+    </figure>
+  </div>
+</section>
+
 <section id="start" class="wrap">
   <div class="section-head reveal">
     <p class="eyebrow caption-3">Das brauchst du</p>
@@ -637,7 +666,7 @@
     <div class="card reveal">
       <h3 class="heading-6">Teile</h3>
       <ul class="checks body-3">
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ein ESP32‑S3‑Board mit nativem USB‑Anschluss für jeden PC, den du steuern willst.</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ein ESP32‑S3‑Board mit nativem USB‑Anschluss für jeden PC, den du steuern willst, zum Beispiel der oben gezeigte SuperMini.</span></li>
         <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ein weiteres Board für deinen Haupt‑PC. Das darf ein ESP32‑S3 oder ein ESP32‑C6 sein.</span></li>
         <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ein Haupt‑PC mit Windows 10 oder 11. Auf den anderen PCs läuft vorerst ebenfalls Windows.</span></li>
       </ul>
