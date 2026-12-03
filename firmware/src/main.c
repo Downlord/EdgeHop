@@ -76,6 +76,11 @@ void app_main(void)
         s_hid_mode = true;
         usb_start_hid();
         radio_start_slave();
+    } else if (g_cfg.role == ROLE_SLAVE && !s_provisioning) {
+        // Test slave on a chip without USB keyboard/mouse: prints received input on the serial port.
+        s_hid_mode = true;
+        usb_start_cdc(cmd_on_line);
+        radio_start_slave();
     } else {
         usb_start_cdc(cmd_on_line);
         if (g_cfg.role == ROLE_MASTER) {

@@ -70,19 +70,45 @@ void usb_cdc_printf(const char *fmt, ...)
     xSemaphoreGive(s_tx_mutex);
 }
 
+// Test slave: a slave on such a chip cannot be a keyboard or mouse. It prints
+// what it would have sent to its PC as "!" lines on the serial port instead,
+// which is enough to test the radio link.
+static bool s_kbd_down, s_consumer_down;
+static uint8_t s_buttons;
+
 bool usb_can_hid(void) { return false; }
 void usb_start_hid(void) {}
-void hid_set_keyboard(uint8_t mod, const uint8_t keys[6]) { (void)mod; (void)keys; }
+
+void hid_set_keyboard(uint8_t mod, const uint8_t keys[6])
+{
+    s_kbd_down = mod != 0;
+    for (int i = 0; i < 6; i++) s_kbd_down |= keys[i] != 0;
+    usb_cdc_printf("!K %02X %02X %02X %02X %02X %02X %02X", mod, keys[0], keys[1], keys[2], keys[3], keys[4], keys[5]);
+}
+
 void hid_set_pointer(uint16_t x, uint16_t y, uint8_t buttons, int8_t wheel, int8_t pan)
 {
-    (void)x; (void)y; (void)buttons; (void)wheel; (void)pan;
+    s_buttons = buttons;
+    usb_cdc_printf("!M %u %u %02X %d %d", x, y, buttons, wheel, pan);
 }
-void hid_set_consumer(uint16_t usage) { (void)usage; }
-void hid_release_all(void) {}
-void hid_wiggle(void) {}
-bool hid_any_down(void) { return false; }
+
+void hid_set_consumer(uint16_t usage)
+{
+    s_consumer_down = usage != 0;
+    usb_cdc_printf("!C %X", usage);
+}
+
+void hid_release_all(void)
+{
+    s_kbd_down = s_consumer_down = false;
+    s_buttons = 0;
+    usb_cdc_printf("!R");
+}
+
+void hid_wiggle(void) { usb_cdc_printf("!W"); }
+bool hid_any_down(void) { return s_kbd_down || s_consumer_down || s_buttons != 0; }
 uint8_t hid_leds(void) { return 0; }
-bool hid_mounted(void) { return false; }
+bool hid_mounted(void) { return true; }
 bool hid_suspended(void) { return false; }
 
 #endif

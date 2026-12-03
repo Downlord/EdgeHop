@@ -78,7 +78,6 @@ static void cmd_admin(int argc, char **argv)
         usb_cdc_printf(config_save() == ESP_OK ? "OK" : "ERR save");
     } else if (!strcmp(argv[0], "PROV") && argc == 6 && !strcmp(argv[1], "SLAVE")) {
         // PROV SLAVE <master_mac> <key> <channel> <id>   (takes effect after REBOOT)
-        if (!usb_can_hid()) { usb_cdc_printf("ERR no usb hid"); return; }
         if (!parse_hex(argv[2], mac, 6) || !parse_hex(argv[3], key, 16) || !parse_num(argv[4], 10, 1, 13, &a) ||
             !parse_num(argv[5], 10, 1, 250, &b)) {
             usb_cdc_printf("ERR args");
