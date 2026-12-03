@@ -1,5 +1,32 @@
 # EdgeHop
 
+> [!TIP]
+> **Install with an AI assistant.** Paste the prompt below into an AI coding agent that can run commands on your Windows PC (for example Claude Code, GitHub Copilot agent mode or Cursor). It downloads EdgeHop, installs what is missing, flashes your ESP32 boards and sets up the app, asking you before anything is installed or flashed.
+>
+> ```text
+> Install EdgeHop (https://github.com/Downlord/EdgeHop) on this Windows PC and flash my ESP32 dongles.
+> Ask me before installing any software and before flashing any board. Explain each step briefly.
+>
+> 1. Check for Git, the .NET 8 SDK, Python 3 and PlatformIO Core. Install missing ones with winget
+>    (Git.Git, Microsoft.DotNet.SDK.8, Python.Python.3.12) and PlatformIO with
+>    "python -m pip install --user platformio". Open a new shell afterwards so PATH is updated.
+> 2. Clone the repository into %USERPROFILE%\EdgeHop and read README.md and firmware/README.md.
+> 3. Run "dotnet test app/EdgeHop.sln" and stop if tests fail.
+> 4. Build the firmware in firmware/ with "pio run". Use PowerShell or cmd, never Git Bash (ESP-IDF
+>    refuses MSYS). Set PYTHONUTF8=1 first. The first build downloads ESP-IDF and can take 15 minutes.
+> 5. Flash the boards one at a time. Before each, list the COM ports, ask me to plug in the board,
+>    and use the port that appeared. Never touch a port that was there before.
+>    - ESP32-S3 (master or any other PC):  pio run -t upload --upload-port COMx
+>    - ESP32-C6 (master dongle only):      pio run -e c6 -t upload --upload-port COMx
+>    If upload cannot connect, have me hold BOOT while plugging the board in, then retry.
+>    The COM port changes after flashing; that is expected.
+> 6. Publish the app: dotnet publish app/EdgeHop.App -c Release -o "%LOCALAPPDATA%\EdgeHop".
+>    Create a Start menu shortcut to EdgeHop.exe, and ask me whether it should start with Windows.
+> 7. Start EdgeHop.exe (it appears in the notification area) and walk me through
+>    "Getting started" steps 3 to 5 in README.md: set up the master dongle, pair each other
+>    dongle, then arrange the screens.
+> ```
+
 Share one keyboard and mouse between a master PC and several other PCs, without installing anything on the other PCs. Each of them gets an ESP32-S3 USB dongle that acts as a normal keyboard and mouse. Move the pointer over the edge of your screen and it continues on the neighbouring PC.
 
 ```
